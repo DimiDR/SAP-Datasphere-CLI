@@ -1,0 +1,15 @@
+﻿Usage: datasphere workload [options] [command]
+
+workload management
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  list [options]    list workload management
+  update [options]  update workload management
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,18 @@
+﻿Usage: datasphere configuration certificates upload [options]
+
+upload a TLS certificate
+
+Options:
+  -Y, --description <description>  a description for the certificate (optional)
+  -Z, --purpose <purpose>          the purpose of the certificate (optional)
+                                   (choices: "TLS Server", "X.509 Client (Open
+                                   SQL)")
+  -f, --file-path <path>           specifies the file to use as input for the
+                                   command (optional)
+  -i, --input <input>              specifies input as string to use for the
+                                   command (optional)
+  -h, --help                       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

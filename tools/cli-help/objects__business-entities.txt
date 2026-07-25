@@ -1,0 +1,19 @@
+﻿Usage: datasphere objects business-entities [options] [command]
+
+manage business entities
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  create [options]  create an object from a JSON file or input string
+  list [options]    output a list of the objects in JSON format
+  read [options]    read the JSON definition of an object
+  update [options]  update the properties of an object from a JSON file or input
+                    string
+  delete [options]  delete an object
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

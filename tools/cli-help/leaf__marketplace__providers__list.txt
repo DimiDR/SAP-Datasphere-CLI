@@ -1,0 +1,15 @@
+﻿Usage: datasphere marketplace providers list [options]
+
+return a list of existing providers
+
+Options:
+  -g, --accept <accept>  format to return the content in (optional) (choices:
+                         "application/vnd.sap.marketplace.providers.list+json",
+                         "application/vnd.sap.marketplace.providers.details+json",
+                         default:
+                         "application/vnd.sap.marketplace.providers.list+json")
+  -h, --help             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,15 @@
+﻿Usage: datasphere marketplace products list [options]
+
+return a list of existing data products
+
+Options:
+  -g, --accept <accept>  format to return the content in (optional) (choices:
+                         "application/vnd.sap.marketplace.products.list+json",
+                         "application/vnd.sap.marketplace.products.details+json",
+                         default:
+                         "application/vnd.sap.marketplace.products.list+json")
+  -h, --help             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

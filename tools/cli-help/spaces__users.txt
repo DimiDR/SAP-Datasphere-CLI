@@ -1,0 +1,17 @@
+﻿Usage: datasphere spaces users [options] [command]
+
+manage assignment of users to spaces
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  add [options]     add users to a space
+  update [options]  update assignment of users to a space
+  read [options]    list all users assigned to a space
+  remove [options]  remove users from a space
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

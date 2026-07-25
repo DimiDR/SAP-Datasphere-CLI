@@ -1,0 +1,21 @@
+﻿Usage: datasphere tasks replication-flows [options] [command]
+
+manage replication flows
+
+Options:
+  -h, --help                display help for command
+
+Commands:
+  run [options]             Start deployed replication flow
+  status [options]          Get the status of a replication flow
+  stop [options]            Stop a replication flow
+  restart-object [options]  Restart an object in a replication flow
+  pause [options]           Pause a replication flow
+  resume [options]          Resume a replication flow
+  pause-object [options]    Pause an object in a replication flow
+  resume-object [options]   Resume an object in a replication flow
+  help [command]            display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,12 @@
+﻿Usage: datasphere configuration system-connections authorize [options]
+
+authorize UCL shared connection for specified consumption spaces
+
+Options:
+  -f, --technical-name <technical-name>  technical name of the UCL shared connection. Example: --technical-name MY_CONNECTION (optional)
+  -S, --spaces <spaces>                  comma-separated list of consumption spaces. Example: --spaces MY_SPACE1,MY_SPACE2 (optional)
+  -h, --help                             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

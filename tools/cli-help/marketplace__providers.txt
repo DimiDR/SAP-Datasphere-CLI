@@ -1,0 +1,21 @@
+﻿Usage: datasphere marketplace providers [options] [command]
+
+manage your providers
+
+Options:
+  -h, --help           display help for command
+
+Commands:
+  create [options]     create a new provider
+  list [options]       return a list of existing providers
+  overwrite [options]  overwrite all properties of the provider with the
+                       provided data
+  update [options]     overwrite only those properties of the provider defined
+                       in the provided data
+  read [options]       read a provider
+  keys [options]       manage the provider keys
+  help [command]       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

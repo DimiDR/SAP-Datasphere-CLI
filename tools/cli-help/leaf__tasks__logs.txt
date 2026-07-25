@@ -1,0 +1,17 @@
+﻿Usage: datasphere tasks logs [options] [command]
+
+manage logs
+
+Options:
+  -h, --help              display help for command
+
+Commands:
+  get [options]           get logs info of a given task by log Id
+  get-extended [options]  get logs info of a given task by log Id with enhanced
+                          format control
+  list [options]          get all logs of a certain object
+  help [command]          display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

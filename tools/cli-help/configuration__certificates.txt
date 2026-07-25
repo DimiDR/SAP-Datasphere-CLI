@@ -1,0 +1,16 @@
+﻿Usage: datasphere configuration certificates [options] [command]
+
+manage TLS certificates
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  list [options]    list TLS certificates
+  upload [options]  upload a TLS certificate
+  delete [options]  delete a TLS certificate
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

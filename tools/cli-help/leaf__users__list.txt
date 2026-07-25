@@ -1,0 +1,16 @@
+﻿Usage: datasphere users list [options]
+
+list all users
+
+Options:
+  -g, --accept <accept>  format to return the assigned users content (optional)
+                         (choices:
+                         "application/vnd.sap.datasphere.space.users.list+json",
+                         "application/vnd.sap.datasphere.space.users.details+json",
+                         default:
+                         "application/vnd.sap.datasphere.space.users.list+json")
+  -h, --help             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

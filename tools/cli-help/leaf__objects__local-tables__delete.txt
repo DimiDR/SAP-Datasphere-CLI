@@ -1,0 +1,14 @@
+﻿Usage: datasphere objects local-tables delete [options]
+
+delete an object
+
+Options:
+  -D, --delete-anyway                    force the deletion of the object, even if other objects depend on it (optional)
+  -y, --space <space>                    space ID (optional)
+  -f, --technical-name <technical-name>  technical name of an object (optional)
+  -F, --force                            force the command execution (optional)
+  -h, --help                             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,12 @@
+﻿Usage: datasphere global-roles users add [options]
+
+add users to a global role
+
+Options:
+  -R, --role <role>    role ID (optional)
+  -u, --users <users>  comma separated user IDs (optional)
+  -h, --help           display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

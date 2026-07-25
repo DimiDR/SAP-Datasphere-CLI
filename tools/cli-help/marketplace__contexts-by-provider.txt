@@ -1,0 +1,27 @@
+﻿Usage: datasphere marketplace contexts-by-provider [options] [command]
+
+manage your contexts
+
+Options:
+  -h, --help                         display help for command
+
+Commands:
+  create [options]                   create a new context
+  list [options]                     return a list of existing contexts
+  overwrite [options]                overwrite an existing context
+  update [options]                   update an existing context
+  read [options]                     read an existing context
+  delete [options]                   delete an existing context
+  change-lifecycle-status [options]  change the lifecycle status of the context
+  keys [options]                     manage the context keys
+  join [options]                     join a list of contexts as a member data
+                                     provider
+  leave [options]                    leave a list of contexts as a member data
+                                     provider
+  mass-delete [options]              delete a list of contexts for a given
+                                     provider
+  help [command]                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

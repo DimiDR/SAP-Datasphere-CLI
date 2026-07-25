@@ -1,0 +1,14 @@
+﻿Usage: datasphere marketplace products install [options]
+
+install a data product
+
+Options:
+  -S, --space-id <space-id>                    (optional)
+  -u, --license-key <license-key>              (optional)
+  -U, --update-type <update-type>              (optional) (choices: "Manual", "Immediate", default: "Manual")
+  -q, --data-product-uuid <data-product-uuid>  data product UUID (optional)
+  -h, --help                                   display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

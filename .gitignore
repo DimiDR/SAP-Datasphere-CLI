@@ -1,0 +1,18 @@
+# Secrets / credentials — never commit
+config.json
+ds-options.json
+secrets.json
+.env
+*.pem
+*.crt
+*.cer
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node
+node_modules/

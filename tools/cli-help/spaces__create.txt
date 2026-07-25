@@ -1,0 +1,20 @@
+﻿Usage: datasphere spaces create [options]
+
+create or update space details based on an import file
+
+Options:
+  -w, --force-definition-deployment     force redeployment of definitions
+                                        (optional)
+  -N, --no-async                        do not run deployment asynchronously
+                                        (optional)
+  -E, --enforce-database-user-deletion  to allow deletion of Database users
+                                        (optional)
+  -f, --file-path <path>                specifies the file to use as input for
+                                        the command (optional)
+  -i, --input <input>                   specifies input as string to use for the
+                                        command (optional)
+  -h, --help                            display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

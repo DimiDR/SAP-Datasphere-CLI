@@ -1,0 +1,19 @@
+﻿Usage: datasphere dbusers [options] [command]
+
+manage database users
+
+Options:
+  -h, --help             display help for command
+
+Commands:
+  list [options]         list database users
+  create [options]       create database user
+  update [options]       update database user
+  delete [options]       delete database user
+  password [options]     maintain password of database user
+  certificate [options]  manage certificate based database users
+  help [command]         display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

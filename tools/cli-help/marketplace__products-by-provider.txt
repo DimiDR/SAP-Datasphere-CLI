@@ -1,0 +1,23 @@
+﻿Usage: datasphere marketplace products-by-provider [options] [command]
+
+manage your data products
+
+Options:
+  -h, --help                         display help for command
+
+Commands:
+  create [options]                   create a new data product
+  list [options]                     list existing data products
+  overwrite [options]                overwrite all properties of the data
+                                     product with the provided data
+  update [options]                   overwrite only those properties of the data
+                                     product defined in the provided data
+  read [options]                     read a data product
+  delete [options]                   delete a data product
+  change-lifecycle-status [options]  change the lifecycle status of the data
+                                     product
+  help [command]                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

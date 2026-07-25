@@ -1,0 +1,13 @@
+﻿Usage: datasphere objects local-tables read [options]
+
+read the JSON definition of an object
+
+Options:
+  -g, --accept <accept>                  return all content or only design-time or run-time content (optional) (choices: "application/vnd.sap.datasphere.object.content+json", "application/vnd.sap.datasphere.object.content.design-time+json", "application/vnd.sap.datasphere.object.content.run-time+json", "application/vnd.sap.datasphere.object.content.simplified+json", default: "application/vnd.sap.datasphere.object.content+json")
+  -y, --space <space>                    space ID (optional)
+  -f, --technical-name <technical-name>  technical name of an object (optional)
+  -h, --help                             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

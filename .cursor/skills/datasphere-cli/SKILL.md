@@ -1,0 +1,67 @@
+---
+name: datasphere-cli
+description: >-
+  Operates the SAP Datasphere CLI (@sap/datasphere-cli / datasphere). Full English
+  handbook is bundled in this skill (chapters/ + appendices/). Use for OAuth login,
+  spaces, users, roles, modeling objects, connections, marketplace, catalog, tasks,
+  job-status, or Datasphere CLI automation.
+---
+
+# SAP Datasphere CLI
+
+Complete **English** CLI handbook for **@sap/datasphere-cli 2026.14.0** — all content lives in this skill folder.
+
+| Content | Path |
+|---|---|
+| Handbook index | [handbook-README.md](handbook-README.md) |
+| Chapters 01–12 | [chapters/](chapters/) |
+| Appendices A–D | [appendices/](appendices/) |
+| Routing map | [reference-routing.md](reference-routing.md) |
+| Workflows | [workflows.md](workflows.md) |
+
+Tenant login for this workspace: project root `README.md` + `ds-options.json` (do not echo secrets).
+
+## Context budget
+
+Handbook is large. Load only what the task needs:
+
+1. Match intent → **one chapter** (table below).
+2. Flags: prefer `datasphere <cmd…> --help`; else Grep [appendices/A-command-reference.md](appendices/A-command-reference.md).
+3. JSON schemas: open **one** of B/C/D and Grep/Read the relevant section.
+4. Do not open every chapter/appendix in one turn.
+5. Answer from these files (or live `--help`), not from memory alone.
+
+## Hard rules
+
+- `config` = local CLI; `configuration` = tenant (certs, UCL).
+- `objects` = define; `tasks` = run/control; `job-status` = async jobs.
+- `marketplace` ≠ `catalog`.
+- Login: `"authorization-flow": "authorization_code"` in options file; `--options-file` for first login; `--secrets-file` only with existing tokens; `--force` to overwrite secrets non-interactively.
+- Never print or commit secrets, tokens, or `client_secret`.
+- Prefer exact long-option command lines.
+- If installed CLI ≠ 2026.14.0, verify with `--help`.
+
+## Intent → chapter / appendix
+
+| Intent | Open |
+|---|---|
+| Overview / command map | [chapters/01-introduction-and-overview.md](chapters/01-introduction-and-overview.md) |
+| Install, OAuth, options/secrets, TLS | [chapters/02-installation-and-authentication.md](chapters/02-installation-and-authentication.md) |
+| Host, cache, secrets, certs, UCL | [chapters/03-local-cli-and-tenant-config.md](chapters/03-local-cli-and-tenant-config.md) |
+| Users, global-roles, scoped-roles | [chapters/04-users-and-roles.md](chapters/04-users-and-roles.md) |
+| Spaces, dbusers, workload | [chapters/05-spaces-dbusers-workload.md](chapters/05-spaces-dbusers-workload.md) |
+| Space JSON | [appendices/B-space-definition-format.md](appendices/B-space-definition-format.md) |
+| Connections CRUD | [chapters/06-connections-certificates-ucl.md](chapters/06-connections-certificates-ucl.md) |
+| Connection type JSON | [appendices/C-connection-definition-formats.md](appendices/C-connection-definition-formats.md) |
+| Modeling objects / CSN | [chapters/07-modeling-objects.md](chapters/07-modeling-objects.md) |
+| Tasks, replication, consent, logs, job-status | [chapters/08-tasks-job-status.md](chapters/08-tasks-job-status.md) |
+| Marketplace | [chapters/09-data-marketplace.md](chapters/09-data-marketplace.md) |
+| Marketplace JSON | [appendices/D-marketplace-definition-formats.md](appendices/D-marketplace-definition-formats.md) |
+| Catalog (ORD/UCL) | [chapters/10-catalog.md](chapters/10-catalog.md) |
+| Node.js API | [chapters/11-programmatic-usage.md](chapters/11-programmatic-usage.md) |
+| Troubleshooting | [chapters/12-troubleshooting-and-best-practices.md](chapters/12-troubleshooting-and-best-practices.md) |
+| Full flag reference | [appendices/A-command-reference.md](appendices/A-command-reference.md) |
+
+## Top-level commands
+
+`login` `logout` `config` `configuration` `users` `global-roles` `scoped-roles` `spaces` `dbusers` `workload` `objects` `tasks` `job-status` `marketplace` `catalog`

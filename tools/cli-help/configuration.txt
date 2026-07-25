@@ -1,0 +1,15 @@
+﻿Usage: datasphere configuration [options] [command]
+
+manage configuration of a tenant
+
+Options:
+  -h, --help                    display help for command
+
+Commands:
+  certificates [options]        manage TLS certificates
+  system-connections [options]  manage UCL shared connections
+  help [command]                display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

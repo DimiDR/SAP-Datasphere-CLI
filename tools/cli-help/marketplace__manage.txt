@@ -1,0 +1,19 @@
+﻿Usage: datasphere marketplace [options] [command]
+
+manage your SAP Data Marketplace
+
+Options:
+  -h, --help                      display help for command
+
+Commands:
+  providers [options]             manage your providers
+  products-by-provider [options]  manage your data products
+  licenses-by-provider [options]  manage your licenses
+  releases [options]              manage your releases
+  contexts-by-provider [options]  manage your contexts
+  products [options]              manage your data products
+  help [command]                  display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

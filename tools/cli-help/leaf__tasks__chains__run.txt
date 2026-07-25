@@ -1,0 +1,13 @@
+﻿Usage: datasphere tasks chains run [options]
+
+run a taskchain
+
+Options:
+  -i, --input-parameters <input-parameters>  Optional input parameters for the task chain (optional)
+  -y, --space <space>                        space ID (optional)
+  -f, --object <object>                      technical name of an object (optional)
+  -h, --help                                 display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

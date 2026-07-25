@@ -1,0 +1,31 @@
+﻿Usage: datasphere objects [options] [command]
+
+manage modeling objects
+
+Options:
+  -h, --help                      display help for command
+
+Commands:
+  remote-tables [options]         manage remote tables
+  local-tables [options]          manage local tables
+  er-models [options]             manage er models
+  views [options]                 manage views
+  analytic-models [options]       manage analytic models
+  task-chains [options]           manage task chains
+  data-flows [options]            manage data flows
+  replication-flows [options]     manage replication flows
+  transformation-flows [options]  manage transformation flows
+  data-access-controls [options]  manage data access controls
+  business-entities [options]     manage business entities
+  fact-models [options]           manage fact models
+  consumption-models [options]    manage consumption models
+  intelligent-lookups [options]   manage intelligent lookups
+  ontologies [options]            manage ontologies
+  contexts [options]              manage contexts
+  types [options]                 manage types
+  services [options]              manage services
+  help [command]                  display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

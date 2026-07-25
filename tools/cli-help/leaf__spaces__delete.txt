@@ -1,0 +1,12 @@
+﻿Usage: datasphere spaces delete [options]
+
+delete an existing space
+
+Options:
+  -y, --space <space>  space ID (optional)
+  -F, --force          force the command execution (optional)
+  -h, --help           display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

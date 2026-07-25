@@ -1,0 +1,16 @@
+﻿Usage: datasphere scoped-roles scopes [options] [command]
+
+manage assignment of scopes to scoped roles
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  read [options]    list all scopes assigned to a scoped role
+  add [options]     add scopes to a scoped role
+  remove [options]  remove scopes from a scoped role
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

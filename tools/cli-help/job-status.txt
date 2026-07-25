@@ -1,0 +1,14 @@
+﻿Usage: datasphere job-status [options] [command]
+
+manage job status
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  get [options]   get job status
+  help [command]  display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,16 @@
+﻿Usage: datasphere tasks chains [options] [command]
+
+manage taskchains
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  run [options]     run a taskchain
+  cancel [options]  cancel a running taskchain
+  retry [options]   retry a failed taskchain
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

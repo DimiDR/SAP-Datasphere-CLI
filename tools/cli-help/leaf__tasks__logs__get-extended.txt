@@ -1,0 +1,20 @@
+﻿Usage: datasphere tasks logs get-extended [options]
+
+get logs info of a given task by log Id with enhanced format control
+
+Options:
+  -g, --accept <accept>  content type for task log response format (optional)
+                         (choices:
+                         "application/vnd.sap.datasphere.task.log.status+json",
+                         "application/vnd.sap.datasphere.task.log.status.object+json",
+                         "application/vnd.sap.datasphere.task.log.details+json",
+                         "application/vnd.sap.datasphere.task.log.details.extended+json",
+                         default:
+                         "application/vnd.sap.datasphere.task.log.status+json")
+  -y, --space <space>    space ID (optional)
+  -l, --log-id <log-id>  logId of a task run (optional)
+  -h, --help             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

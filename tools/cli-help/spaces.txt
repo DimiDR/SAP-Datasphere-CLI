@@ -1,0 +1,20 @@
+﻿Usage: datasphere spaces [options] [command]
+
+manage spaces
+
+Options:
+  -h, --help             display help for command
+
+Commands:
+  create [options]       create or update space details based on an import file
+  save [options]         save space details based on an import file
+  read [options]         fetch space details for a specified space
+  delete [options]       delete an existing space
+  connections [options]  manage connections of a space
+  users [options]        manage assignment of users to spaces
+  list [options]         return a list of existing spaces
+  help [command]         display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

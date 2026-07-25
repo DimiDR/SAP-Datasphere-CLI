@@ -1,0 +1,7 @@
+{
+  "datasphere_url": "https://<tenant>.<region>.hcs.cloud.sap",
+  "client_id": "<client_id>",
+  "client_secret": "<client_secret>",
+  "token_url": "https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/token",
+  "auth_url": "https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/authorize"
+}

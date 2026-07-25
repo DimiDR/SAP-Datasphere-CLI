@@ -1,0 +1,10 @@
+﻿Usage: datasphere tasks consent revoke [options]
+
+revoke consent given by the customer
+
+Options:
+  -h, --help  display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

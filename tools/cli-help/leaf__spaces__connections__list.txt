@@ -1,0 +1,24 @@
+﻿Usage: datasphere spaces connections list [options]
+
+lists connections of a space
+
+Options:
+  -y, --space <space>    space ID (optional)
+  -g, --accept <accept>  format to return the connections content (optional)
+                         (choices:
+                         "application/vnd.sap.datasphere.space.connections.list+json",
+                         "application/vnd.sap.datasphere.space.connections.details+json",
+                         default:
+                         "application/vnd.sap.datasphere.space.connections.list+json")
+  -K, --details          get all connections details (optional)
+  -J, --name             get all connections name (optional)
+  -M, --features         get all connections name with features (optional)
+  -Q, --top <top>        The number of items to return (page size). (optional)
+                         (default: "10")
+  -W, --skip <skip>      The number of items to skip (offset). (optional)
+                         (default: "0")
+  -h, --help             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,16 @@
+﻿Usage: datasphere objects views list [options]
+
+output a list of the objects in JSON format
+
+Options:
+  -f, --technical-names <technical-names>  filter the list using technical names. Example: --technical-names "MY_OBJECT1,MY_OBJECT2" (optional)
+  -F, --filter <filter>                    filter the li/repository/remotesst using standard OData filter syntax. Example: --filter "status eq Deployed" (optional)
+  -S, --select <select>                    choose the properties to include in the list. Example: --select "technicalName,status" (optional) (default: "technicalName")
+  -Q, --top <top>                          restrict the list to the first <top> objects (optional) (default: "25")
+  -W, --skip <skip>                        exclude the first <skip> objects when creating the list (optional) (default: "0")
+  -y, --space <space>                      space ID (optional)
+  -h, --help                               display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

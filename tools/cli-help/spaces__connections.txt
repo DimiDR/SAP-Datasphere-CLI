@@ -1,0 +1,19 @@
+﻿Usage: datasphere spaces connections [options] [command]
+
+manage connections of a space
+
+Options:
+  -h, --help          display help for command
+
+Commands:
+  get [options]       retrieve connection details
+  edit [options]      edit a connection of a space
+  delete [options]    delete a connection of a space
+  validate [options]  validate a connection of a space
+  list [options]      lists connections of a space
+  create [options]    create a connection of a space
+  help [command]      display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

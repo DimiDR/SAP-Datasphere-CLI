@@ -1,0 +1,15 @@
+﻿Usage: datasphere tasks logs get [options]
+
+get logs info of a given task by log Id
+
+Options:
+  -i, --info-level <info-level>  task log detail level (status or details)
+                                 (optional) (choices: "status", "details",
+                                 default: "status")
+  -y, --space <space>            space ID (optional)
+  -l, --log-id <log-id>          logId of a task run (optional)
+  -h, --help                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

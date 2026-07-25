@@ -1,0 +1,11 @@
+﻿Usage: datasphere config cache clean [options]
+
+clean the local CLI cache
+
+Options:
+  -P, --purge-all  clean the whole local CLI cache (optional)
+  -h, --help       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,12 @@
+Usage: datasphere catalog data-products install [options]
+
+install dataproduct from catalog
+
+Options:
+  -S, --system-connection <system-connection>      UCL shared connection technical name. Example: --system-connection MY_CONNECTION (optional)
+  -f, --api-resource-ord-id <api-resource-ord-id>  Dataproduct api resource ord id. Example: --api-resource-ord-id MY_ORD_ID (optional)
+  -y, --space <space>                              consumer space technical name. Example: --space MY_SPACE (optional)
+  -h, --help                                       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+

@@ -1,0 +1,16 @@
+﻿Usage: datasphere config host [options] [command]
+
+configure host properties
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  set <host>      set global host
+  show            show global host
+  clean           clean global host
+  help [command]  display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

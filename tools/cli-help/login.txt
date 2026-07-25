@@ -1,0 +1,23 @@
+﻿Usage: datasphere login [options]
+
+log in to your account using interactive OAuth authentication
+
+Options:
+  -H, --host <host>                              specifies the url where the tenant is hosted (optional)
+  -A, --authorization-url <url>                  authorization url for interactive oauth session authentication (optional)
+  -T, --token-url <url>                          token url for interactive oauth session authentication (optional)
+  -c, --client-id <id>                           client id for interactive oauth session authentication (optional)
+  -C, --client-secret <secret>                   client secret for interactive oauth session authentication (optional)
+  -a, --access-token <token>                     access token for interactive oauth session authentication (optional)
+  -b, --code <code>                              code for oauth token retrieval (optional)
+  -r, --refresh-token <token>                    refresh token for interactive oauth session authentication (optional)
+  -s, --secrets-file <file>                      path to secrets file (optional)
+  -t, --tls-version <version>                    specifies the TLS version to use for HTTPS connections (optional) (choices: "TLSv1.3", "TLSv1.2", default: "TLSv1.3")
+  -B, --browser <browser>                        specifies the browser to open (optional) (choices: "browser", "chrome", "brave", "firefox", "edge", default: "browser")
+  -d, --authorization-flow <authorization-flow>  specifies the authorization flow to use (optional) (choices: "authorization_code", "client_credentials", default: "authorization_code")
+  -F, --force                                    skip confirmation prompt when overwriting existing secrets (optional)
+  -h, --help                                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,14 @@
+﻿Usage: datasphere spaces read [options]
+
+fetch space details for a specified space
+
+Options:
+  -y, --space <space>              space ID (optional)
+  -z, --no-space-definition        do not read space definition (optional)
+  -G, --definitions [definitions]  read definitions (optional)
+  -I, --connections [connections]  read connections (optional)
+  -h, --help                       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

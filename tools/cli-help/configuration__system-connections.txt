@@ -1,0 +1,16 @@
+﻿Usage: datasphere configuration system-connections [options] [command]
+
+manage UCL shared connections
+
+Options:
+  -h, --help           display help for command
+
+Commands:
+  list [options]       list UCL shared connection
+  authorize [options]  authorize UCL shared connection for specified consumption
+                       spaces
+  help [command]       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

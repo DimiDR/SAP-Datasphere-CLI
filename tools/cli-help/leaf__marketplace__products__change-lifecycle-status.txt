@@ -1,0 +1,12 @@
+﻿Usage: datasphere marketplace products change-lifecycle-status [options]
+
+change the lifecycle status of the data product
+
+Options:
+  -L, --lifecycle-status <lifecycle-status>    new lifecycle status (optional) (choices: "Listed", "Delisted", "Deactivated")
+  -q, --data-product-uuid <data-product-uuid>  data product UUID (optional)
+  -h, --help                                   display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

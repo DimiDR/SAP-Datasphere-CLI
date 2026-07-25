@@ -1,0 +1,17 @@
+﻿Usage: datasphere users [options] [command]
+
+manage users
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  create [options]  create a user based on an import file
+  list [options]    list all users
+  update [options]  update user properties based on an import file
+  delete [options]  delete users
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

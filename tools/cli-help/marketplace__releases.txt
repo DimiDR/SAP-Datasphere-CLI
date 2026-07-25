@@ -1,0 +1,24 @@
+﻿Usage: datasphere marketplace releases [options] [command]
+
+manage your releases
+
+Options:
+  -h, --help            display help for command
+
+Commands:
+  create [options]      create a new release
+  list [options]        return a list of existing releases
+  overwrite [options]   overwrite an existing release
+  update [options]      update an existing release
+  read [options]        read an existing release
+  delete [options]      delete an existing release
+  publish [options]     publish an existing release
+  lock [options]        lock an existing release
+  unlock [options]      unlock an existing release
+  lock-all [options]    lock all releases of a data product
+  unlock-all [options]  unlock all releases of a data product
+  help [command]        display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

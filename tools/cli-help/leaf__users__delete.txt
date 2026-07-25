@@ -1,0 +1,12 @@
+﻿Usage: datasphere users delete [options]
+
+delete users
+
+Options:
+  -u, --users <users>  comma separated user IDs (optional)
+  -F, --force          force the command execution (optional)
+  -h, --help           display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

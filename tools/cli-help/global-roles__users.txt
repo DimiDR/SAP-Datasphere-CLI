@@ -1,0 +1,16 @@
+﻿Usage: datasphere global-roles users [options] [command]
+
+manage assignment of users to global roles
+
+Options:
+  -h, --help        display help for command
+
+Commands:
+  add [options]     add users to a global role
+  list [options]    list all users assigned to a global role
+  remove [options]  remove users from a global role
+  help [command]    display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

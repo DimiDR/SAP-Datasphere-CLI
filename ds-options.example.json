@@ -1,0 +1,9 @@
+{
+  "client-id": "<client_id>",
+  "client-secret": "<client_secret>",
+  "authorization-url": "<auth_url>",
+  "token-url": "<token_url>",
+  "host": "https://<tenant>.<region>.hcs.cloud.sap",
+  "browser": "chrome",
+  "authorization-flow": "authorization_code"
+}

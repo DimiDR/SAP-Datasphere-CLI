@@ -1,0 +1,14 @@
+﻿Usage: datasphere catalog [options] [command]
+
+manage your SAP catalog
+
+Options:
+  -h, --help               display help for command
+
+Commands:
+  data-products [options]  manage dataproducts installation from catalog
+  help [command]           display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

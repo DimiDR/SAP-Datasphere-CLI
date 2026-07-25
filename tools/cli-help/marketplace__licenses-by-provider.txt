@@ -1,0 +1,24 @@
+﻿Usage: datasphere marketplace licenses-by-provider [options] [command]
+
+manage your licenses
+
+Options:
+  -h, --help                         display help for command
+
+Commands:
+  create [options]                   create a new license
+  list [options]                     return a list of existing licenses
+  overwrite [options]                overwrite an existing license
+  update [options]                   update an existing license
+  read [options]                     read an existing license
+  delete [options]                   delete an existing license
+  change-lifecycle-status [options]  change the lifecycle status of the license
+  products [options]                 manage products assigned to the license
+  keys [options]                     manage the license keys
+  mass-delete [options]              delete a list of licenses for a given
+                                     provider
+  help [command]                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

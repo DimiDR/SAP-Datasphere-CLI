@@ -1,0 +1,12 @@
+﻿Usage: datasphere tasks replication-flows resume [options]
+
+Resume a replication flow
+
+Options:
+  -y, --space <space>                    space ID (optional)
+  -f, --technical-name <technical-name>  technical name of the replication flow (optional)
+  -h, --help                             display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

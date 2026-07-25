@@ -1,0 +1,15 @@
+﻿Usage: datasphere dbusers certificate [options] [command]
+
+manage certificate based database users
+
+Options:
+  -h, --help                   display help for command
+
+Commands:
+  distinguishedname [options]  extract distinguished name from a certificate for
+                               a database user
+  help [command]               display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

@@ -1,0 +1,11 @@
+﻿Usage: datasphere configuration certificates delete [options]
+
+delete a TLS certificate
+
+Options:
+  -f, --fingerprint <fingerprint>  fingerprint value (optional)
+  -h, --help                       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

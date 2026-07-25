@@ -1,0 +1,17 @@
+﻿Usage: datasphere tasks [options] [command]
+
+manage tasks
+
+Options:
+  -h, --help                   display help for command
+
+Commands:
+  chains [options]             manage taskchains
+  consent [options]            manage consents
+  logs [options]               manage logs
+  replication-flows [options]  manage replication flows
+  help [command]               display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

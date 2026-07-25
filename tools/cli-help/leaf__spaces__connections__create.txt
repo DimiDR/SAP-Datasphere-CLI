@@ -1,0 +1,23 @@
+﻿Usage: datasphere spaces connections create [options]
+
+create a connection of a space
+
+Options:
+  -y, --space <space>      Space ID (optional)
+  -X, --type-id <type-id>  type ID (optional) (choices: "ABAP", "ADL", "ATHENA",
+                           "AZURESQL", "BIGQUERY", "CDI", "CONFLUENT", "GCS",
+                           "GENERICJDBC", "GENERICHTTP", "HANA", "HDFS",
+                           "HDLDB", "HDL_FILES", "REDSHIFT", "KAFKA", "MSSQL",
+                           "ODATA", "ORACLEDB", "S3", "SAPBWMODELTRANSFER",
+                           "SAPBW", "SAPECC", "SAPSF", "SAPS4HANACLOUD",
+                           "SAPS4HANAOP", "SFTP", "SNOWFLAKE", "SIGNAVIO",
+                           "ONELAKE", "WASB")
+  -f, --file-path <path>   specifies the file to use as input for the command
+                           (optional)
+  -i, --input <input>      specifies input as string to use for the command
+                           (optional)
+  -h, --help               display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

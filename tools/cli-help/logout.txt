@@ -1,0 +1,12 @@
+﻿Usage: datasphere logout [options]
+
+log out from your account
+
+Options:
+  -l, --login-id <id>  specifies the login ID (optional) (choices: "0", default:
+                       "0")
+  -h, --help           display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

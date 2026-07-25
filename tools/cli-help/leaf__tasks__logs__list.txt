@@ -1,0 +1,12 @@
+﻿Usage: datasphere tasks logs list [options]
+
+get all logs of a certain object
+
+Options:
+  -y, --space <space>            space ID (optional)
+  -f, --objectname <objectname>  technical name of an object (optional)
+  -h, --help                     display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

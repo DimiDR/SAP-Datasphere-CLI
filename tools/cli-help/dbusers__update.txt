@@ -1,0 +1,16 @@
+﻿Usage: datasphere dbusers update [options]
+
+update database user
+
+Options:
+  -y, --space <space>                space id (optional)
+  -D, --databaseuser <databaseuser>  database user id (optional)
+  -f, --file-path <path>             specifies the file to use as input for the
+                                     command (optional)
+  -i, --input <input>                specifies input as string to use for the
+                                     command (optional)
+  -h, --help                         display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+

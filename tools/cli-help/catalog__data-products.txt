@@ -1,0 +1,15 @@
+﻿Usage: datasphere catalog data-products [options] [command]
+
+manage dataproducts installation from catalog
+
+Options:
+  -h, --help           display help for command
+
+Commands:
+  install [options]    install dataproduct from catalog
+  uninstall [options]  uninstall dataproduct from catalog
+  help [command]       display help for command
+
+Only command-specific options are listed here. To learn more about available generic options, visit https://tinyurl.com/yck8vv4w
+
+
