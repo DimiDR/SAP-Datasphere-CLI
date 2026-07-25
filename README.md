@@ -1,9 +1,28 @@
-# SAP Datasphere – CLI login
+# SAP Datasphere CLI – Project & Cursor Skill
 
-Tenant: `https://adesso-sap-dna-dsp-demo.eu20.hcs.cloud.sap`
+This repository equips Cursor (and you) to operate **SAP Datasphere** through the official CLI (`@sap/datasphere-cli` / `datasphere`), without guessing commands or CSN shapes from memory.
 
-**CLI documentation (English, complete):** [`.cursor/skills/datasphere-cli/`](.cursor/skills/datasphere-cli/)  
-Start at [`handbook-README.md`](.cursor/skills/datasphere-cli/handbook-README.md) or [`SKILL.md`](.cursor/skills/datasphere-cli/SKILL.md).
+## What the skill does
+
+The Cursor skill at [`.cursor/skills/datasphere-cli/`](.cursor/skills/datasphere-cli/) is a full English handbook plus routing rules for the agent. When you ask for Datasphere work, the skill:
+
+- Guides **OAuth login** and local CLI setup (`ds-options.json`, secrets, host)
+- Creates and manages **spaces**, users, roles, DB users, and workload settings
+- Builds and deploys **modeling objects** from CSN/JSON: local tables, views (relational / fact / dimension / cube), analytic models, flows, task chains, and more
+- Handles **connections**, certificates, and UCL configuration
+- Runs **tasks** (e.g. replication), checks **job-status**, and works with **marketplace** / **catalog**
+- Points the agent at the right chapter, appendix, or copy-ready example so payloads match CLI **2026.14.0**
+
+Entry points:
+
+| Doc | Path |
+|---|---|
+| Skill entry | [`SKILL.md`](.cursor/skills/datasphere-cli/SKILL.md) |
+| Handbook index | [`handbook-README.md`](.cursor/skills/datasphere-cli/handbook-README.md) |
+| Workflows | [`workflows.md`](.cursor/skills/datasphere-cli/workflows.md) |
+| CSN examples | [`.cursor/skills/datasphere-cli/examples/`](.cursor/skills/datasphere-cli/examples/) |
+
+This README covers **project setup and authentication** so the skill can talk to your tenant.
 
 ## Prerequisites
 
@@ -14,60 +33,60 @@ Start at [`handbook-README.md`](.cursor/skills/datasphere-cli/handbook-README.md
 
 ## App Integration in Datasphere (OAuth Client)
 
-Die CLI meldet sich per OAuth an. Dafür brauchst du einen **OAuth Client** im Tenant.
+The CLI authenticates with OAuth. You need an **OAuth Client** in your tenant.
 
-### 1. Client anlegen
+### 1. Create the client
 
-1. Datasphere öffnen → **System** → **Administration** → **App Integration**
-2. Unter **OAuth Clients** → **Add a New OAuth Client**
-3. Folgende Werte setzen:
+1. Open Datasphere → **System** → **Administration** → **App Integration**
+2. Under **OAuth Clients** → **Add a New OAuth Client**
+3. Set the following values:
 
-| Feld | Wert für CLI-Login |
+| Field | Value for CLI login |
 |---|---|
-| **Name** | z. B. `datasphere-cli` |
+| **Name** | e.g. `datasphere-cli` |
 | **Purpose** | **Interactive Usage** |
-| **Authorization Grant** | Authorization Code (wird bei Interactive Usage vorgegeben) |
+| **Authorization Grant** | Authorization Code (preset for Interactive Usage) |
 | **Redirect URI** | `http://localhost:8080` |
-| **Token Lifetime** / Refresh | nach Vorgabe / Default reicht fürs CLI |
+| **Token Lifetime** / Refresh | defaults are fine for the CLI |
 
-> **Wichtig:** Für den normalen Browser-Login der CLI **nicht** „Technical User“ / `client_credentials` wählen. Das reicht nur für eingeschränkte Automatisierung und führt oft zu `401 invalid_client`.
+> **Important:** Do **not** choose “Technical User” / `client_credentials` for normal CLI browser login. That flow only covers limited automation and often results in `401 invalid_client`.
 
-Optional: Port der Redirect-URI ändern über die Umgebungsvariable `CLI_HTTP_PORT` (dann muss die gleiche URI im Client hinterlegt sein).
+Optional: change the redirect URI port via the `CLI_HTTP_PORT` environment variable (the same URI must be registered on the client).
 
-### 2. Werte aus App Integration übernehmen
+### 2. Map App Integration values
 
-Auf der App-Integration-Seite stehen die Tenant-weiten OAuth-URLs (nicht erst nach Client-Anlage):
+Tenant-wide OAuth URLs are shown on the App Integration page (available before you create a client):
 
-| UI-Feld (App Integration) | Bedeutung | Beispielmuster |
+| UI field (App Integration) | Meaning | Example pattern |
 |---|---|---|
-| **Authorization URL** | OAuth Authorize-Endpoint | `https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/authorize` |
-| **Token URL** | OAuth Token-Endpoint | `https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/token` |
+| **Authorization URL** | OAuth authorize endpoint | `https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/authorize` |
+| **Token URL** | OAuth token endpoint | `https://<tenant>.authentication.<region>.hana.ondemand.com/oauth/token` |
 
-Nach dem Speichern des Clients:
+After saving the client:
 
-| Client-Feld | In `ds-options.json` |
+| Client field | In `ds-options.json` |
 |---|---|
 | **OAuth Client ID** | `client-id` |
-| **Secret** (einmalig anzeigen/kopieren) | `client-secret` |
+| **Secret** (shown/copied once) | `client-secret` |
 
-Zusätzlich:
+Also set:
 
-| Wert | In `ds-options.json` |
+| Value | In `ds-options.json` |
 |---|---|
-| Datasphere Tenant-URL | `host` → z. B. `https://adesso-sap-dna-dsp-demo.eu20.hcs.cloud.sap` |
-| Flow | `authorization-flow` → immer `"authorization_code"` |
+| Datasphere tenant URL | `host` → `https://<tenant>.<region>.hcs.cloud.sap` |
+| Flow | `authorization-flow` → always `"authorization_code"` |
 | Browser | `browser` → `chrome` / `edge` / `firefox` / `brave` |
 
-### 3. Purpose im Überblick
+### 3. Purpose overview
 
-| Purpose in Datasphere | Flow | Einsatz |
+| Purpose in Datasphere | Flow | Use |
 |---|---|---|
-| **Interactive Usage** | `authorization_code` | Empfohlen für CLI (Browser-Login) |
-| **Technical User** | `client_credentials` | Nur eingeschränkt (z. B. einzelne `marketplace` / `tasks` / Connection-APIs) |
+| **Interactive Usage** | `authorization_code` | Recommended for CLI (browser login) |
+| **Technical User** | `client_credentials` | Limited only (e.g. some `marketplace` / `tasks` / connection APIs) |
 
-### 4. Berechtigungen des Users
+### 4. User permissions
 
-Der User, der sich im Browser anmeldet, braucht die passenden Datasphere-Rollen (z. B. **DW Administrator** / **DW Modeler** je nach Aktion) und Space-Zugriff (hier z. B. Space `DIMITRITEST`).
+The user who signs in through the browser needs the appropriate Datasphere roles (e.g. **DW Administrator** / **DW Modeler**, depending on the action) and access to the spaces where objects will be created or changed.
 
 ## Files in this project
 
