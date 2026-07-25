@@ -15,7 +15,8 @@ Complete **English** CLI handbook for **@sap/datasphere-cli 2026.14.0** — all 
 |---|---|
 | Handbook index | [handbook-README.md](handbook-README.md) |
 | Chapters 01–12 | [chapters/](chapters/) |
-| Appendices A–D | [appendices/](appendices/) |
+| Appendices A–E | [appendices/](appendices/) |
+| Object CSN examples | [examples/](examples/) |
 | Routing map | [reference-routing.md](reference-routing.md) |
 | Workflows | [workflows.md](workflows.md) |
 
@@ -27,9 +28,9 @@ Handbook is large. Load only what the task needs:
 
 1. Match intent → **one chapter** (table below).
 2. Flags: prefer `datasphere <cmd…> --help`; else Grep [appendices/A-command-reference.md](appendices/A-command-reference.md).
-3. JSON schemas: open **one** of B/C/D and Grep/Read the relevant section.
+3. JSON schemas: open **one** of B/C/D/E and Grep/Read the relevant section (modeling object CSN → **E** or `examples/`).
 4. Do not open every chapter/appendix in one turn.
-5. Answer from these files (or live `--help`), not from memory alone.
+5. Answer from these files (or live `--help`), not from memory alone. Do not search the web for CSN shapes covered by E/examples.
 
 ## Hard rules
 
@@ -54,6 +55,7 @@ Handbook is large. Load only what the task needs:
 | Connections CRUD | [chapters/06-connections-certificates-ucl.md](chapters/06-connections-certificates-ucl.md) |
 | Connection type JSON | [appendices/C-connection-definition-formats.md](appendices/C-connection-definition-formats.md) |
 | Modeling objects / CSN | [chapters/07-modeling-objects.md](chapters/07-modeling-objects.md) |
+| Object CSN create templates | [appendices/E-object-definition-formats.md](appendices/E-object-definition-formats.md) + [examples/](examples/) |
 | Tasks, replication, consent, logs, job-status | [chapters/08-tasks-job-status.md](chapters/08-tasks-job-status.md) |
 | Marketplace | [chapters/09-data-marketplace.md](chapters/09-data-marketplace.md) |
 | Marketplace JSON | [appendices/D-marketplace-definition-formats.md](appendices/D-marketplace-definition-formats.md) |

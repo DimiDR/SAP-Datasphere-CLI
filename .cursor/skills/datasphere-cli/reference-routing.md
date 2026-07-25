@@ -7,7 +7,8 @@ All handbook files are inside this skill (English only).
   SKILL.md
   handbook-README.md
   chapters/01–12
-  appendices/A–D
+  appendices/A–E
+  examples/
   reference-routing.md
   workflows.md
 ```
@@ -37,12 +38,15 @@ All handbook files are inside this skill (English only).
 | B | [appendices/B-space-definition-format.md](appendices/B-space-definition-format.md) | Space and workload JSON |
 | C | [appendices/C-connection-definition-formats.md](appendices/C-connection-definition-formats.md) | Connection JSON (all types) |
 | D | [appendices/D-marketplace-definition-formats.md](appendices/D-marketplace-definition-formats.md) | Marketplace JSON |
+| E | [appendices/E-object-definition-formats.md](appendices/E-object-definition-formats.md) | Modeling object CSN create templates |
+| — | [examples/](examples/) | Copy-ready object JSON (tables, views, AM; clone-from-read for flows/DACs/…) |
 
 ### Reading large appendices
 
 - **A:** Grep command path (`### spaces create`, `catalog`, …) or use live `--help`
 - **C:** Grep type id (`S3`, `ABAP`, `HANA`, …)
 - **D:** Grep provider / product / license / release / context
+- **E:** Grep object type (`local-tables`, `analytic-models`, …) or open matching file under `examples/`
 
 ## Project root (not duplicated here)
 

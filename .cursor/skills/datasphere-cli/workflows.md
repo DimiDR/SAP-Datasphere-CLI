@@ -20,8 +20,9 @@ Open cited files from this skill’s `chapters/` and `appendices/` only.
 ## C – Modeling object
 
 1. [chapters/07-modeling-objects.md](chapters/07-modeling-objects.md)
-2. Prefer `objects <type> read` as template
+2. Prefer `objects <type> read` as template; else [appendices/E-object-definition-formats.md](appendices/E-object-definition-formats.md) / [examples/](examples/)
 3. Flags: `--help` or Grep appendix A
+4. Do not web-search for CSN shapes already covered by E/examples
 
 ## D – Connection
 

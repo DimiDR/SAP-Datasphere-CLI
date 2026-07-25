@@ -9,20 +9,20 @@ Flags: [Appendix A](../appendices/A-command-reference.md).
 
 ## 7.1 Object Types
 
-| Type | Note |
-|---|---|
-| `remote-tables` | Depends on connection |
-| `local-tables` | Structure; delta may use internal `_Delta` table |
-| `views` | graphical + SQL via the same command |
-| `analytic-models` | |
-| `er-models` | visualized dependencies |
-| `data-flows` / `replication-flows` / `transformation-flows` | sources + target |
-| `task-chains` | **definition**; execution → `tasks` |
-| `data-access-controls` | incl. authorization entity |
-| `business-entities` / `fact-models` / `consumption-models` | Business Builder |
-| `intelligent-lookups` | |
-| `contexts` / `types` | usually not manual; import with remotes/content |
-| `ontologies` / `services` | available in CLI 2026.14; often missing in PDF type table |
+| Type | Note | CSN |
+|---|---|---|
+| `remote-tables` | Depends on connection | [E.4](../appendices/E-object-definition-formats.md#e4-remote-tables) |
+| `local-tables` | Structure; delta may use internal `_Delta` table | [E.1](../appendices/E-object-definition-formats.md#e1-local-tables) |
+| `views` | graphical + SQL; Fact/Dimension/Cube via modelingPattern | [E.2](../appendices/E-object-definition-formats.md#e2-views) |
+| `analytic-models` | Needs `businessLayerDefinitions` + `DWCQueryModelEditor` | [E.3](../appendices/E-object-definition-formats.md#e3-analytic-models) |
+| `er-models` | visualized dependencies | [E.5](../appendices/E-object-definition-formats.md#e5-er-models) |
+| `data-flows` / `replication-flows` / `transformation-flows` | sources + target | [E.6](../appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) |
+| `task-chains` | **definition**; execution → `tasks` | [E.7](../appendices/E-object-definition-formats.md#e7-task-chains) |
+| `data-access-controls` | incl. authorization entity | [E.8](../appendices/E-object-definition-formats.md#e8-data-access-controls) |
+| `business-entities` / `fact-models` / `consumption-models` | Business Builder | [E.9](../appendices/E-object-definition-formats.md#e9-business-builder-business-entities--fact-models--consumption-models) |
+| `intelligent-lookups` | | [E.10](../appendices/E-object-definition-formats.md#e10-intelligent-lookups) |
+| `contexts` / `types` | usually not manual; import with remotes/content | [E.11](../appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
+| `ontologies` / `services` | available in CLI 2026.14; often missing in PDF type table | [E.11](../appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
 
 > `create`/`update` do **not** manage connections, folders, or packages and do not assign objects to folders/packages.
 
@@ -66,9 +66,12 @@ datasphere objects <type> delete --space <ID> --technical-name <NAME> [--force]
 
 - **One** definition file per object; do not use unchecked "everything including dependencies" exports as create input.  
 - Create dependencies first (observe order).  
-- Sections: `definitions`, optional `editorSettings`, `sharing`, `i18n`.  
+- Sections: `definitions`, optional `editorSettings`, `sharing`, `i18n`, `businessLayerDefinitions` (Analytic Models / Business Builder).  
 - Sharing: share local/remote tables and views with other spaces.  
 - Generated objects (time dimensions, TCUR*): only limited editing.
+
+**Create templates (all types):** [Appendix E](../appendices/E-object-definition-formats.md) and [examples/](../examples/).  
+Wrong type markers → `FailedToObtainObjectName` (see E.0 / E.12).
 
 Dependency table: PDF Ch. 5.1.
 
@@ -76,7 +79,7 @@ Dependency table: PDF Ch. 5.1.
 
 ## 7.4 Workflow
 
-1. Template via `read` or new minimal JSON  
+1. Template via `objects <type> read`, else [Appendix E](../appendices/E-object-definition-formats.md) / [examples/](../examples/)  
 2. Ensure dependencies (`connections`, sources)  
 3. `create` → deploy if needed without `--no-deploy`  
 4. Verify with `list`/`read`  

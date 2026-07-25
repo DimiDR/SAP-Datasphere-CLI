@@ -28,6 +28,8 @@ Bundled in the Cursor skill: `.cursor/skills/datasphere-cli/`.
 | [B](appendices/B-space-definition-format.md) | Space & workload JSON |
 | [C](appendices/C-connection-definition-formats.md) | Connection JSON (all types) |
 | [D](appendices/D-marketplace-definition-formats.md) | Marketplace JSON |
+| [E](appendices/E-object-definition-formats.md) | Modeling object CSN create templates |
+| [examples/](examples/) | Copy-ready JSON (tables, relational/fact/dimension/cube views, analytic model) |
 
 ## Quick start
 
