@@ -26,20 +26,57 @@ This README covers **project setup and authentication** so the skill can talk to
 
 ## Relationship to the MCP server
 
-The CLI and the `sap-datasphere-mcp` server split the work along one line:
+The CLI and the `sap-datasphere-mcp` server are complementary halves, not
+alternatives. They talk to **different API families**, and nearly every
+difference follows from that:
 
-| | Owns |
-|---|---|
-| **CLI** (this repo) | Creating and changing objects, tenant administration |
-| **MCP server** | Reading data and metadata, catalog search, column profiling |
+| | Reaches | Therefore owns |
+|---|---|---|
+| **CLI** (this repo) | Design-time / repository + admin APIs | Creating and changing objects, tenant administration |
+| **MCP server** | Consumption + Catalog APIs | Reading data and metadata, catalog search, profiling |
 
-**The CLI cannot read data rows** — none of its 15 commands returns table
-contents. **The MCP cannot create objects**, apart from local tables. Neither can
-write data rows; that needs a data flow, a database user with a SQL client, or a
-CSV upload in the UI.
+### What each side does
+
+| Function | CLI | MCP |
+|---|---|---|
+| Create/change/delete modeling objects (18 types) | **yes** | local tables only (`create_table`) |
+| Spaces, users, global & scoped roles, workload, certificates | **yes** | read-only or not at all |
+| Connections: create/change | **yes** | read-only (`list_connections`, `test_connection`) |
+| Read an object **definition** (CSN) | `objects <type> read` | — |
+| List objects that are deployed but **not** consumption-exposed | `objects <type> list` | via CLI (`list_repository_objects`) |
+| **Read data rows** | **no** — no command returns table contents | **yes** (`execute_query`, `smart_query`, …) |
+| Catalog search, asset lookup | — | **yes** (`search_catalog`, `find_assets_by_column`, …) |
+| Column profiling, distribution, outliers | — | **yes** (`analyze_column_distribution`) |
+| PII masking, SQL sanitizing, consent gating, audit log | — | **yes** |
+| Run task chains / read task logs | `tasks …` | `run_task_chain`, `get_task_log`, … |
+| Database users | `dbusers` | `create_database_user`, … |
+
+**Neither writes data rows.** Rows arrive through a flow, a database user with a
+SQL client, or a CSV upload in the UI.
+
+**Neither manages folders.** Folders are UI-only — `create`/`update` cannot
+assign objects to them.
+
+### How they combine in practice
+
+A typical build-then-verify loop, as used for the `Test1` ETL in this workspace:
+
+1. **CLI** creates the layers — staging/cleansing/integration views, target
+   tables, transformation flows, task chain, analytic model.
+2. **CLI** runs the chain (`tasks chains run`) and reports status
+   (`tasks logs get`).
+3. **MCP** verifies the *result*: row counts, value distributions, whether the
+   DQ flags actually fire — everything the CLI structurally cannot see.
+4. Findings flow back into step 1 as CSN changes.
+
+The blind spot to keep in mind: Consumption and Catalog endpoints only show
+objects that are deployed **and** exposed for consumption. A view that exists in
+the repository but is not exposed is invisible to the MCP while the CLI still
+sees it — that is what `list_repository_objects` (CLI-backed) exists for.
 
 Routing details: [`mcp-interop.md`](.cursor/skills/datasphere-cli/mcp-interop.md)
-in the skill, and `docs/MCP_VS_CLI.md` in the MCP repository (authoritative).
+in the skill, and `docs/MCP_VS_CLI.md` in the MCP repository (**authoritative** —
+change it there first, then mirror).
 
 ## Prerequisites
 

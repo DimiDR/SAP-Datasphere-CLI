@@ -36,6 +36,9 @@ Handbook is large. Load only what the task needs:
 ## Hard rules
 
 - **The CLI cannot read data rows.** No command returns table contents; `objects <type> read` returns the definition. Reading data, catalog search and column profiling belong to the `sap-datasphere-mcp` server if it is connected → [mcp-interop.md](mcp-interop.md). Creating and changing objects stays here.
+- **`definitions` is not the root key for every type.** Tables/views/analytic models use `definitions`; **transformation flows use `transformationflows`** (`kind: sap.dis.transformationflow`) and **task chains use `taskchains`** (`kind: sap.dwc.taskChain`). Wrong root key → `FailedToObtainObjectName`, and `--technical-name` does not fix it. Templates: [E.6](appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) / [E.7](appendices/E-object-definition-formats.md#e7-task-chains).
+- **Every view needs a `query` block; `@DataWarehouse.sqlEditor.query` alone is not a definition.** A view with only that annotation deploys clean, reports `Deployed`, serves correct `$metadata` — and returns **0 rows forever, with no error anywhere**; downstream TRUNCATE flows then wipe their targets and log "0 records written" as success. Verify a new view by **querying rows**, never by `list`/`read` status. Detection, the delete+create repair (it cannot be fixed with `update`), and a verified CSN cookbook for expressions, `CASE`, joins, window functions and derived tables: [E.2.4](appendices/E-object-definition-formats.md#e24-silently-empty-views-the-query-block-is-mandatory).
+- **`delete` prompts `(y/N)` and defaults to no while exiting `0`.** Always pass `--force` non-interactively.
 - `config` = local CLI; `configuration` = tenant (certs, UCL).
 - `objects` = define; `tasks` = run/control; `job-status` = async jobs.
 - `marketplace` ≠ `catalog`.

@@ -11,10 +11,22 @@ Also see ready-to-copy files under [examples/](../examples/).
 
 1. **One object per file** — do not paste a full CSN export that includes dependencies. Create sources first.
 2. **Type detection** — the API picks the entity by annotations (`modelingPattern`, `editorType`, `businessLayerDefinitions`, …). Wrong markers → `FailedToObtainObjectName`.
+2b. **`definitions` is not universal.** Tables, views, analytic models and Business Builder objects use `definitions`. Flows and task chains use their **own root key** and a `sap.*` `kind` — see the table below. A `definitions` payload for those types fails with `FailedToObtainObjectName` regardless of annotations, and `--technical-name` does **not** help (the name is read from the payload only).
+
+| Object type | Root key | `kind` |
+|---|---|---|
+| local tables, views, analytic models, … | `definitions` | `entity` |
+| `transformation-flows` | `transformationflows` | `sap.dis.transformationflow` |
+| `task-chains` | `taskchains` | `sap.dwc.taskChain` |
 3. **Write UTF-8 without BOM** (PowerShell `Set-Content -Encoding utf8` adds BOM and breaks JSON parse).
 4. **Space ID** is case-sensitive (e.g. `DIMITRITEST`).
 5. Optional top-level sections (when present on `read`): `editorSettings`, `sharing`, `i18n`, `businessLayerDefinitions`.
 6. After create: verify with `list` / `read`. Deploy is default unless `--no-deploy`.
+7. **A view MUST have a `query` block.** `@DataWarehouse.sqlEditor.query` is only a display
+   annotation for the UI SQL editor — it is **not** an executable definition. A view carrying
+   only that annotation is accepted, reports `status: Deployed`, and serves a correct
+   `$metadata` document — but it has no body and returns **0 rows forever**, with no error
+   anywhere. See [E.2.4](#e24-silently-empty-views-the-query-block-is-mandatory).
 
 ### Modeling patterns → typical CLI type / semanticUsage
 
@@ -187,6 +199,104 @@ datasphere objects views create --space <ID> --file-path ./view-cube.json
 
 ---
 
+### E.2.4 Silently empty views: the `query` block is mandatory
+
+The single most expensive failure mode with CLI-created views, because **nothing reports an error**.
+
+`@DataWarehouse.sqlEditor.query` is a *display annotation* that mirrors what the UI SQL editor
+shows. It is not compiled. A view that has only that annotation and no `query` block:
+
+- is accepted by `create` / `update` and reports **`status: Deployed`**
+- serves a complete, correct `$metadata` document (all columns, right types)
+- returns **0 rows** from the analytical endpoint (HTTP 200, empty result)
+- returns **HTTP 500** from the relational consumption endpoint
+- lets flows reading it run to `COMPLETED` with **"0 records written"**
+
+A downstream `TRUNCATE`-mode transformation flow will therefore happily wipe its target table
+and refill it with nothing, and every log says success.
+
+**Detect it** — the check that matters, on every view you did not create in the UI:
+
+```bash
+datasphere objects views read --space <ID> --technical-name <VIEW> | grep -c '"query"'
+```
+
+`0` means the view is a shell. Compare against a known-good view: working ones have **both**
+`query` and `@DataWarehouse.sqlEditor.query`.
+
+**Repair** — you cannot add a `query` to an existing query-less view. `update` saves it
+(HTTP 200 with `--no-deploy`) but the deploy step fails with `400 Failed to deploy`, and
+neither `--save-anyway` nor `--allow-missing-dependencies` gets past it. Delete and recreate:
+
+```bash
+datasphere objects views delete --space <ID> --technical-name <VIEW> --force --delete-anyway
+datasphere objects views create --space <ID> --file-path ./<VIEW>.json
+```
+
+`--force` is required in non-interactive contexts: `delete` otherwise prompts `(y/N)` and
+defaults to **no** while still exiting `0`. Recreate in dependency order (staging → cleansing →
+integration → analytics). Once a view has a `query`, ordinary `update` calls work again,
+including for added annotations.
+
+#### CSN expression cookbook (all constructs below verified against CLI 2026.14.0)
+
+Column names come from `as`; keep the column order identical to `elements`.
+
+| SQL | CSN |
+|---|---|
+| `"A"."C"` | `{"ref":["A","C"]}` |
+| `'LIT'` | `{"val":"LIT"}` |
+| `TRIM(x)` | `{"func":"TRIM","args":[ … ]}` |
+| `CAST(x AS NVARCHAR(n))` | add `"cast":{"type":"cds.String","length":n}` to the expression |
+| `CAST(x AS DECIMAL(p,s))` | `"cast":{"type":"cds.Decimal","precision":p,"scale":s}` |
+| `x IN ('A','B')` | `[ … ,"in",{"list":[{"val":"A"},{"val":"B"}]}]` inside an `xpr` |
+| `x IS NULL OR TRIM(x)=''` | `[{"ref":[…]},"is","null","or",{"func":"TRIM",…},"=",{"val":""}]` |
+
+Searched `CASE`, simple `CASE`, and a literal column:
+
+```json
+{"xpr":["case","when",{"func":"UPPER","args":[{"ref":["C","NAME1"]}]},"like",{"val":"%GMBH%"},
+        "then",{"val":"GmbH"},"else",{"val":"Sonstige"},"end"],
+ "cast":{"type":"cds.String","length":20},"as":"LEGAL_FORM"}
+
+{"xpr":["case",{"ref":["M","MATKL"]},"when",{"val":"MASCH"},"then",{"val":"Maschinen"},
+        "else",{"val":"Nicht zugeordnet"},"end"],
+ "cast":{"type":"cds.String","length":40},"as":"MATERIAL_GROUP_TEXT"}
+
+{"val":"SD_LOCAL","cast":{"type":"cds.String","length":10},"as":"SRC_SYSTEM"}
+```
+
+Joins — `args` takes exactly two operands, so chain them for three or more sources. `where`
+is a token list alongside `from` / `columns`:
+
+```json
+"from": {"join":"inner",
+         "args":[{"ref":["ITEMS"],"as":"I"},{"ref":["HEADERS"],"as":"H"}],
+         "on":[{"ref":["I","VBELN"]},"=",{"ref":["H","VBELN"]}]},
+"where":[{"ref":["H","AUDAT"]},"is","not","null"]
+```
+
+Window functions, as raw tokens inside `xpr`:
+
+```json
+{"xpr":["SUM","(",{"ref":["B","NET_AMOUNT"]},")","OVER",
+        "(","PARTITION","BY",{"ref":["B","VBELN"]},")"],"as":"DOC_NET_TOTAL"}
+```
+
+Derived table (subquery in `FROM`) — a full `SELECT` object with an `as`, usable as a join operand:
+
+```json
+"from": {"join":"left",
+         "args":[{"SELECT":{"from":{"ref":["CLN_ORDER"],"as":"B"},"columns":[ … ]},"as":"O"},
+                 {"ref":["CLN_CUSTOMER"],"as":"C"}],
+         "on":[{"ref":["O","KUNNR"]},"=",{"ref":["C","KUNNR"]}]}
+```
+
+Practical limit: this covers projections, expressions, joins, filters, window functions and
+derived tables. For anything beyond that, build the view in the UI SQL editor.
+
+---
+
 ## E.3 `analytic-models`
 
 **Dependencies:** Fact (and optional dimension) sources must exist and be deployed.  
@@ -318,11 +428,106 @@ datasphere objects remote-tables create --space <ID> --file-path ./remote-table.
 ## E.6 Flows: `data-flows` / `replication-flows` / `transformation-flows`
 
 **Dependencies:** all sources + target tables.  
-**Template:** `objects <flow-type> read` of a working flow. Definitions are large (`editorSettings` / pipeline graphs).
+**Validated:** transformation flows — yes (2026.14.0).
+
+> **Root key is not `definitions`.** Transformation flows live under
+> **`transformationflows`** with `kind: "sap.dis.transformationflow"`. Sending a
+> `definitions`-based payload yields `FailedToObtainObjectName` no matter which
+> annotations you add — see [E.12](#e12-troubleshooting-create).
+
+Minimal working shape: a two-process graph wiring a source view to a target
+table. Copy-ready file: [transformation-flow.json](../examples/transformation-flow.json).
+
+```json
+{
+  "transformationflows": {
+    "TF_LOAD_DIM": {
+      "kind": "sap.dis.transformationflow",
+      "@EndUserText.label": "Load Dimension",
+      "contents": {
+        "properties": {},
+        "metadata": { "loadType": "INITIAL_ONLY" },
+        "parameters": {},
+        "description": "Load Dimension",
+        "processes": {
+          "viewtransform1": {
+            "component": "com.sap.dwc.viewtransform",
+            "metadata": {
+              "label": "View Transform",
+              "x": 0, "y": 12, "height": 40, "width": 120,
+              "config": {
+                "definition": {
+                  "kind": "entity",
+                  "elements": { "ID": { "type": "cds.String", "length": 10, "key": true, "notNull": true } },
+                  "query": {
+                    "SELECT": {
+                      "from": { "ref": ["V_SOURCE"] },
+                      "columns": [{ "ref": ["ID"], "key": true }]
+                    }
+                  },
+                  "@EndUserText.label": "viewtransform1",
+                  "@ObjectModel.modelingPattern": { "#": "DATA_STRUCTURE" },
+                  "@ObjectModel.supportedCapabilities": [{ "#": "DATA_STRUCTURE" }],
+                  "@DataWarehouse.consumption.external": false
+                },
+                "version": { "csn": "1.0" },
+                "meta": { "creator": "View Editor", "kind": "sap.dwc.viewmodel" },
+                "$version": "1.0",
+                "name": "TF_LOAD_DIM$TRF_TV_viewtransform1"
+              }
+            }
+          },
+          "target1": {
+            "component": "com.sap.dwc.target",
+            "metadata": {
+              "label": "Target Table",
+              "x": 200, "y": 12, "height": 40, "width": 120,
+              "config": {
+                "attributeMappings": [{ "source": "ID", "target": "ID" }],
+                "definition": {
+                  "kind": "entity",
+                  "@EndUserText.label": "Target Table",
+                  "@ObjectModel.modelingPattern": { "#": "DATA_STRUCTURE" },
+                  "@ObjectModel.supportedCapabilities": [{ "#": "DATA_STRUCTURE" }],
+                  "elements": { "ID": { "key": true, "notNull": true, "type": "cds.String", "length": 10 } }
+                },
+                "name": "T_TARGET",
+                "truncate": true
+              }
+            }
+          }
+        },
+        "groups": [],
+        "connections": [
+          {
+            "metadata": { "points": "125,32 195,32" },
+            "src": { "port": "outTable", "process": "viewtransform1" },
+            "tgt": { "port": "inTable", "process": "target1" }
+          }
+        ],
+        "inports": {},
+        "outports": {}
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- The `name` inside the viewtransform config follows `<FLOW>$TRF_TV_<process>`.
+- `truncate: true` on the target = full reload; `false` = append.
+- `metadata.loadType`: `INITIAL_ONLY` or `INITIAL_AND_DELTA`.
+- A UI-created flow also carries `config.editorSettings.uiModel` — a serialized
+  diagram, several KB. It is **optional**: flows created without it save, deploy
+  and run. The graph itself lives in `processes` / `connections`.
+- Target `definition._meta.dependencies.folderAssignment` appears when the
+  object sits in a Data Builder folder.
+
+`data-flows` / `replication-flows` were not validated — expect analogous
+dedicated root keys, so start from `read` of an existing one.
 
 ```bash
-datasphere objects data-flows create --space <ID> --file-path ./data-flow.json
-datasphere objects replication-flows create --space <ID> --file-path ./replication-flow.json
 datasphere objects transformation-flows create --space <ID> --file-path ./transformation-flow.json
 ```
 
@@ -332,13 +537,79 @@ Runtime control (run/pause/resume/logs) → [Chapter 8](../chapters/08-tasks-job
 
 ## E.7 `task-chains`
 
-**Dependencies:** objects the chain automates.  
+**Dependencies:** objects the chain automates (must be deployed).  
 **Definition** via `objects task-chains`; **execution** via `tasks`.  
-**Template:** `objects task-chains read`.
+**Validated:** yes (2026.14.0).
+
+> **Root key is not `definitions`.** Task chains live under **`taskchains`** with
+> `kind: "sap.dwc.taskChain"`.
+
+Copy-ready file: [task-chain.json](../examples/task-chain.json).
+
+```json
+{
+  "taskchains": {
+    "TC_ETL_DAILY": {
+      "kind": "sap.dwc.taskChain",
+      "@EndUserText.label": "ETL Daily",
+      "nodes": [
+        { "id": 0, "type": "START" },
+        {
+          "id": 1,
+          "type": "TASK",
+          "taskIdentifier": {
+            "applicationId": "TRANSFORMATION_FLOWS",
+            "activity": "EXECUTE",
+            "objectId": "TF_LOAD_DIM"
+          },
+          "ignoreError": false
+        }
+      ],
+      "links": [
+        {
+          "id": 0,
+          "startNode": { "nodeId": 0, "statusRequired": "ANY" },
+          "endNode": { "nodeId": 1 }
+        }
+      ],
+      "options": { "layout": "VERTICAL" },
+      "schemaVersion": 2
+    }
+  }
+}
+```
+
+### Task identifiers
+
+`applicationId` is the **plural** object type; deploy validates the pair
+strictly. Confirmed working:
+
+| `applicationId` | `activity` | Effect |
+|---|---|---|
+| `TRANSFORMATION_FLOWS` | `EXECUTE` | run a transformation flow |
+| `VIEWS` | `PERSIST` | persist a view |
+| `LOCAL_TABLE` | `DELETE_DATA` | empty a local table |
+| `LOCAL_TABLE` | `UPLOAD_DATA` | seen in `tasks logs list` after CSV upload |
+
+Singular forms (`VIEW`, `TRANSFORMATION_FLOW`) and `RUN` instead of `EXECUTE`
+are rejected at deploy with a bare `Failed to deploy '<name>'`. To discover an
+unknown pair, add that task once in the UI and `read` the chain.
+
+### Graph topology
+
+- **Sequential** chains and **fan-out** (several links leaving one node) deploy.
+- **Fan-in** — two or more links pointing at the *same* `endNode` — saves but
+  **fails at deploy**. Model a join as a sequential step instead.
+- `statusRequired`: `ANY` from `START`, `COMPLETED` between tasks.
+- `links[].id` must be unique within the chain.
 
 ```bash
 datasphere objects task-chains create --space <ID> --file-path ./task-chain.json
+datasphere tasks chains run --space <ID> --object TC_ETL_DAILY
 ```
+
+Running a chain needs consent once per user: `datasphere tasks consent get` →
+`give` (revocable with `revoke`).
 
 ---
 
@@ -393,6 +664,8 @@ If needed: `read` an existing object and reuse that shape. CLI 2026.14 exposes t
 | Error | Cause | Fix |
 |---|---|---|
 | `FailedToObtainObjectName` | Wrong/missing type markers for the CLI endpoint | Match E.0–E.3 markers; for AM include `businessLayerDefinitions` + `DWCQueryModelEditor` |
+| `FailedToObtainObjectName` on flows / task chains | Payload uses `definitions` | Use the type's own root key — `transformationflows` / `taskchains` (E.0 rule 2b) |
+| `Failed to deploy '<name>'` on a task chain | Invalid `applicationId`/`activity` pair, or fan-in in the graph | Use a confirmed pair from E.7; replace fan-in with a sequential step |
 | BOM / `Unexpected token` | UTF-8 BOM in file | Write without BOM |
 | Missing dependency | Source not in space / not deployed | Create & deploy sources first; or `--allow-missing-dependencies` |
 | Validation messages | Incomplete semantics | Fix CSN or `--save-anyway` (still fix before prod) |

@@ -67,11 +67,22 @@ datasphere objects <type> delete --space <ID> --technical-name <NAME> [--force]
 - **One** definition file per object; do not use unchecked "everything including dependencies" exports as create input.  
 - Create dependencies first (observe order).  
 - Sections: `definitions`, optional `editorSettings`, `sharing`, `i18n`, `businessLayerDefinitions` (Analytic Models / Business Builder).  
+- **Root key differs by type:** `definitions` for tables/views/AM, `transformationflows` for transformation flows, `taskchains` for task chains ([E.0 rule 2b](../appendices/E-object-definition-formats.md#e0-rules-all-types)).  
 - Sharing: share local/remote tables and views with other spaces.  
 - Generated objects (time dimensions, TCUR*): only limited editing.
 
+- **Views need a `query` block.** `@DataWarehouse.sqlEditor.query` is a display annotation, not an
+  executable definition. Ship both — a view with only the annotation deploys clean, reports
+  `Deployed`, serves correct `$metadata`, and returns **0 rows forever without any error**
+  ([E.0 rule 7](../appendices/E-object-definition-formats.md#e0-rules-all-types),
+  [E.2.4](../appendices/E-object-definition-formats.md#e24-silently-empty-views-the-query-block-is-mandatory)).
+
 **Create templates (all types):** [Appendix E](../appendices/E-object-definition-formats.md) and [examples/](../examples/).  
 Wrong type markers → `FailedToObtainObjectName` (see E.0 / E.12).
+
+> **Before declaring a view done, query it for rows.** `status: Deployed` and a valid
+> `$metadata` prove nothing about whether the view has a body. The CLI cannot read data, so
+> verify through the MCP server or the UI data preview — not through `list` / `read`.
 
 Dependency table: PDF Ch. 5.1.
 

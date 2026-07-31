@@ -13,6 +13,8 @@ Ready-to-adapt JSON for `datasphere objects <type> create`. Full notes: [Appendi
 | [view-dimension.json](view-dimension.json) | `views` | Dimension view (`ANALYTICAL_DIMENSION`) on `T1` |
 | [view-cube.json](view-cube.json) | `views` | Cube **view** (`ANALYTICAL_CUBE`) — not an Analytic Model |
 | [analytic-model.json](analytic-model.json) | `analytic-models` | Requires Fact source + `businessLayerDefinitions` |
+| [transformation-flow.json](transformation-flow.json) | `transformation-flows` | Root key `transformationflows` — **not** `definitions` |
+| [task-chain.json](task-chain.json) | `task-chains` | Root key `taskchains` — **not** `definitions` |
 
 Suggested create order for the orders stack:
 
@@ -35,8 +37,7 @@ datasphere objects <type> create --space <TARGET> --file-path ./harvested.json
 |---|---|
 | `remote-tables` | Connection-specific remote catalog metadata |
 | `er-models` | Large `editorSettings` diagram payload |
-| `data-flows` / `replication-flows` / `transformation-flows` | Pipeline graphs in `editorSettings` |
-| `task-chains` | Chain graph + referenced objects |
+| `data-flows` / `replication-flows` | Pipeline graphs; root key likely analogous to `transformationflows` but unverified |
 | `data-access-controls` | Includes permissions/criteria entity |
 | `business-entities` / `fact-models` / `consumption-models` | Business Builder markers; prefer Analytic Models for new SAC use |
 | `intelligent-lookups` | Input + lookup entity wiring |

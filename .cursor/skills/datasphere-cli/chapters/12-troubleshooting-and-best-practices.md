@@ -15,6 +15,10 @@
 | TLS / CERT errors | Proxy/corporate CA | CA in Node trust store; `--tls-version`; `CLI_LEGACY_TLS_DETECTION` |
 | CSN create fails | Dependencies / bulk export | Split per object, observe order |
 | Windows browser "win32 not supported" | old CLI | ≥ 2026.3.1 |
+| View is `Deployed`, `$metadata` fine, but **0 rows** / flows write "0 records" | View has only `@DataWarehouse.sqlEditor.query`, no `query` block → no body | Check `read` for a `query` key; delete + recreate with one ([E.2.4](../appendices/E-object-definition-formats.md#e24-silently-empty-views-the-query-block-is-mandatory)) |
+| `HTTP 500` on the relational endpoint but `200` on the analytical one | Same bodiless view | As above |
+| `400 Failed to deploy` when adding a `query` to an existing view | A query-less view cannot be upgraded in place; save succeeds, deploy does not | `delete --force --delete-anyway` then `create` |
+| `delete` exits `0` but the object still exists | Interactive `(y/N)` prompt defaulted to no | Add `--force` |
 
 ## 12.2 Diagnostics
 

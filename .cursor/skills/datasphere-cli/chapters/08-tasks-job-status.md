@@ -35,6 +35,28 @@ datasphere tasks chains retry …
 
 Input parameters typically as JSON string, e.g. `'{"CATEGORY":"A","FISCAL_YEAR":"2025"}'`.
 
+Chain **definitions** → [Appendix E.7](../appendices/E-object-definition-formats.md#e7-task-chains) (root key `taskchains`, not `definitions`).
+
+> **`403 Forbidden` with an empty body on `chains run`** = missing privilege, not a bad payload.
+> Running data integration tasks needs the space-scoped privilege
+> `Data Warehouse Data Integration (--U-----)`, granted by a **scoped** role
+> (e.g. `Scoped_Data_Warehouse_Cloud_Integrator`) whose scope includes the space.
+> A *global* DW Administrator role is **not** sufficient. Check with
+> `scoped-roles list` — `userAssignedCount: 0` on every role means nobody can run tasks:
+>
+> ```bash
+> # scopes first -- users can only be added to spaces the role already covers
+> datasphere scoped-roles scopes add --role Scoped_Data_Warehouse_Cloud_Integrator --scopes <SPACE>
+> datasphere scoped-roles users  add --role Scoped_Data_Warehouse_Cloud_Integrator \
+>   --input '[{"id":"<USER>","scopes":["<SPACE>"]}]'
+> ```
+>
+> Verify with `scoped-roles scopes read` / `scoped-roles users read` (subcommand is
+> `read`, **not** `list`). Assigning them needs `User (-------M)` and `Spaces (-------M)`,
+> i.e. a global DW Administrator role.
+>
+> Consent is a separate prerequisite (8.1) and does not replace the privilege.
+
 ---
 
 ## 8.3 Logs
