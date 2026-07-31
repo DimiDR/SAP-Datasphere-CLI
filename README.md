@@ -24,6 +24,23 @@ Entry points:
 
 This README covers **project setup and authentication** so the skill can talk to your tenant.
 
+## Relationship to the MCP server
+
+The CLI and the `sap-datasphere-mcp` server split the work along one line:
+
+| | Owns |
+|---|---|
+| **CLI** (this repo) | Creating and changing objects, tenant administration |
+| **MCP server** | Reading data and metadata, catalog search, column profiling |
+
+**The CLI cannot read data rows** — none of its 15 commands returns table
+contents. **The MCP cannot create objects**, apart from local tables. Neither can
+write data rows; that needs a data flow, a database user with a SQL client, or a
+CSV upload in the UI.
+
+Routing details: [`mcp-interop.md`](.cursor/skills/datasphere-cli/mcp-interop.md)
+in the skill, and `docs/MCP_VS_CLI.md` in the MCP repository (authoritative).
+
 ## Prerequisites
 
 - Node.js 20–24, npm 9–11

@@ -19,6 +19,7 @@ Complete **English** CLI handbook for **@sap/datasphere-cli 2026.14.0** — all 
 | Object CSN examples | [examples/](examples/) |
 | Routing map | [reference-routing.md](reference-routing.md) |
 | Workflows | [workflows.md](workflows.md) |
+| MCP interop (when *not* to use the CLI) | [mcp-interop.md](mcp-interop.md) |
 
 Tenant login for this workspace: project root `README.md` + `ds-options.json` (do not echo secrets).
 
@@ -34,6 +35,7 @@ Handbook is large. Load only what the task needs:
 
 ## Hard rules
 
+- **The CLI cannot read data rows.** No command returns table contents; `objects <type> read` returns the definition. Reading data, catalog search and column profiling belong to the `sap-datasphere-mcp` server if it is connected → [mcp-interop.md](mcp-interop.md). Creating and changing objects stays here.
 - `config` = local CLI; `configuration` = tenant (certs, UCL).
 - `objects` = define; `tasks` = run/control; `job-status` = async jobs.
 - `marketplace` ≠ `catalog`.
@@ -46,6 +48,7 @@ Handbook is large. Load only what the task needs:
 
 | Intent | Open |
 |---|---|
+| Read data, search catalog, profile columns | [mcp-interop.md](mcp-interop.md) — not a CLI task |
 | Overview / command map | [chapters/01-introduction-and-overview.md](chapters/01-introduction-and-overview.md) |
 | Install, OAuth, options/secrets, TLS | [chapters/02-installation-and-authentication.md](chapters/02-installation-and-authentication.md) |
 | Host, cache, secrets, certs, UCL | [chapters/03-local-cli-and-tenant-config.md](chapters/03-local-cli-and-tenant-config.md) |
