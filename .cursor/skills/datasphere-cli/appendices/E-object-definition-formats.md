@@ -27,6 +27,11 @@ Also see ready-to-copy files under [examples/](../examples/).
    only that annotation is accepted, reports `status: Deployed`, and serves a correct
    `$metadata` document — but it has no body and returns **0 rows forever**, with no error
    anywhere. See [E.2.4](#e24-silently-empty-views-the-query-block-is-mandatory).
+8. **`cast` is a type declaration, not a conversion.** On the top level of a column it emits no
+   SQL `CAST` — the declared type lands in `elements` and `$metadata`, the data passes through
+   untouched, and a cast to a narrower type is ignored without error. Convert with
+   `TO_INTEGER` / `TO_DECIMAL` / `LEFT`, or nest the cast as an operand inside an expression.
+   See [E.2.5](#e25-cast-declares-a-type--it-does-not-convert).
 
 ### Modeling patterns → typical CLI type / semanticUsage
 
@@ -307,6 +312,78 @@ Derived table (subquery in `FROM`) — a full `SELECT` object with an `as`, usab
 Practical limit: this covers projections, expressions, joins, filters, window functions and
 derived tables. For anything beyond that, build the view in the UI SQL editor.
 
+#### E.2.5 `cast` declares a type — it does not convert
+
+**A `cast` on the top level of a column produces no SQL `CAST`.** It only sets the type in
+`elements`. The view deploys, `$metadata` announces `Edm.Int32`, and OData serves the
+untouched source value. Same silent-failure class as [E.2.4](#e24-silently-empty-views-the-query-block-is-mandatory).
+
+| Column expression | declared | actually returned |
+|---|---|---|
+| `{"ref":["F","POSNR"],"cast":{"type":"cds.Integer"}}` | Integer | `"000010"` |
+| `{"xpr":[{"ref":["F","POSNR"],"cast":{"type":"cds.Integer"}},"+",{"val":0}]}` | Integer | `10` |
+| `{"ref":["F","NAME1"],"cast":{"type":"cds.String","length":3}}` | String(3) | `"Muster Handel GmbH"` |
+| `{"func":"LEFT","args":[{"ref":["F","NAME1"]},{"val":3}]}` | String(3) | `"Mus"` |
+
+A cast to a *narrower* type therefore never errors and never truncates — it is ignored.
+To actually convert, use `TO_INTEGER` / `TO_DECIMAL` / `LEFT`, or embed the cast as an
+**operand inside an expression**. Numeric conversion **truncates**, it does not round
+(`1231.50` → `1231`).
+
+**Expressions compute in the scale of their operands**, and the column `cast` cannot widen
+the result afterwards. `AVG(NETWR)` over a `Decimal(15,2)` column yields two decimals even
+with `cast` to `Decimal(17,4)`. Cast the *operands* first — `AVG(CAST(NETWR AS Decimal(17,6)))`
+— or aggregate in `cds.Double`. This hits every ratio and average measure.
+
+#### E.2.6 Validated function inventory (2026.14.0)
+
+48 field routines checked value-by-value against locally computed expectations over 50 rows
+(`Test2/A_field_routines/` in the DatasphereDev workspace), not just for successful deploy.
+
+**Work:** `UPPER` `LOWER` `LENGTH` `SUBSTRING` `REPLACE` `LPAD` `CONCAT` `LEFT` `RIGHT` `TRIM`
+· `ROUND` `ABS` `MOD` `FLOOR` `CEIL` `GREATEST` `LEAST` · `TO_INTEGER` `TO_DECIMAL` `TO_VARCHAR`
+· `YEAR` `MONTH` `DAYOFMONTH` `DAYS_BETWEEN` `ADD_DAYS` `ADD_MONTHS` `LAST_DAY` `WEEKDAY`
+`QUARTER` · `COALESCE` `NULLIF` · searched/simple/**nested** `CASE` · `LIKE` `LIKE_REGEXPR`
+`LOCATE` · `ROW_NUMBER` `RANK` `DENSE_RANK` `LAG` `SUM/AVG OVER` incl.
+`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` · `groupBy` + `having` · `SET` with
+`{"op":"union","all":true}`.
+
+**Rejected at deploy:** the `||` concatenation operator inside an `xpr` — between function
+calls *and* between plain column refs. Use nested `CONCAT`; `CONCAT` takes exactly two
+arguments, so chain it for three operands.
+
+**Formats worth knowing:** `QUARTER(d)` returns `"2026-Q1"`, not an integer. `WEEKDAY(d)` is
+0 = Monday. `LOCATE(haystack, needle)` is 1-based, 0 when absent. `COUNT(*)` is written
+`{"xpr":["COUNT","(","*",")"]}`.
+
+**Where errors surface:** division by zero deploys fine and fails at read time with HTTP 500
+(guard with `NULLIF`). Every cast-related error above is silent.
+
+#### E.2.7 Input parameters — validated
+
+`params` sits next to `elements`. The **parameter reference** inside the query is what the
+compiler is picky about — `params` on its own deploys fine (the view then just becomes
+unreadable over the plain OData path, HTTP 400).
+
+```json
+"params": { "P_MATKL": { "type": "cds.String", "length": 9 } },
+"query": { "SELECT": {
+  "from": { "ref": ["SD_SALES_FACT"], "as": "F" },
+  "columns": [ … ],
+  "where": [ {"ref":["F","MATKL"]}, "=", {"ref":["P_MATKL"], "param": true} ] } }
+```
+
+| Reference form | Deploy | Read |
+|---|---|---|
+| `{"ref":["P_MATKL"],"param":true}` | OK | works |
+| bare token `":P_MATKL"` in the `where` list | OK | works |
+| `{"ref":["$parameters","P_MATKL"]}` | rejected | — |
+| `{"ref":["P_MATKL"]}` / `{"ref":[":P_MATKL"]}` / `{"param":"P_MATKL"}` | rejected | — |
+| `{"val":":P_MATKL"}` | **OK** | **HTTP 500** — it is a literal, not a parameter |
+
+**Call it as** `/api/v1/datasphere/consumption/relational/<SPACE>/<VIEW>/<VIEW>(P_MATKL='MASCH')/Set`.
+The `/Set` suffix is required; without it the endpoint answers 400.
+
 ---
 
 ## E.3 `analytic-models`
@@ -413,6 +490,43 @@ Without these → `FailedToObtainObjectName` (payload is treated as a normal vie
 datasphere objects analytic-models create --space <ID> --file-path ./analytic-model.json
 ```
 
+### E.3.0 An analytic model cannot create a measure — validated
+
+Its `query` may compute columns, but the business layer only accepts
+`AnalyticModelMeasureType.FactSourceMeasure` mapped to a column that is **already a measure
+in the fact view**. Derived measures therefore belong in the view, carrying both
+`@AnalyticsDetails.measureType` and `@Aggregation.default` ([E.2.2](#e22-fact-view-analytical--validated)).
+
+Measured by isolating one assumption per probe (the server only ever answers
+`Failed to deploy` plus a correlation ID, so guessing shapes yields nothing):
+
+| Probe | Result |
+|---|---|
+| `@Aggregation.default` on an AM element | allowed |
+| AM `query` column absent from the business layer | allowed, ignored |
+| two measures mapped to the **same** source column | **rejected** |
+| measure mapped to a column that is not a measure in the fact view | **rejected** |
+
+Because multi-mapping is rejected, **every measure needs its own view column** — MIN and MAX
+over the same amount means two copies of it in the fact view.
+
+`AnalyticModelMeasureType.CalculatedMeasure` / `RestrictedMeasure`, hierarchies and AM
+variables were not derivable: eight guessed shapes all failed identically, and
+`gh search code` finds only `FactSourceMeasure` in the wild. Clone a UI-created model with
+`read`, as for [E.6](#e6-flows-data-flows--replication-flows--transformation-flows)/[E.7](#e7-task-chains).
+
+**Aggregation types, measured:**
+
+| `@Aggregation.default` | Deploy | Result |
+|---|---|---|
+| `SUM` `MIN` `MAX` `COUNT` | OK | correct |
+| `AVG` | OK | correct, at **full precision** — unlike `AVG` in a view expression, which truncates to the column scale ([E.2.5](#e25-cast-declares-a-type--it-does-not-convert)) |
+| `COUNT_DISTINCT` on a text column | **rejected** | — |
+| `COUNT_DISTINCT` on a numeric column | OK | **wrong: returns the row count**, identical to `COUNT`, over every group tested |
+
+`COUNT_DISTINCT` is the trap: it deploys, survives the read/write round-trip unchanged, and
+silently answers with `COUNT`. `@Semantics.amount.currencyCode` is accepted and round-trips.
+
 ### E.3.1 Dimension sources — validated
 
 Dimensions reach an AM through an **association on the fact view**, never through a join in
@@ -475,12 +589,22 @@ on Windows decode CLI output explicitly (`text=True` uses cp1252 and turns `∞`
 the `∞` suffix); `sourceKey` there is the key used in `factSources`. Dimension attributes use
 `sourceKey` + `key`, **not** the `attributeMapping` shape that fact attributes use.
 
+The FK element in the AM's `elements` also needs its own `@ObjectModel.foreignKey.association`,
+pointing at the AM association (`{"=": "_CUSTOMER∞0"}`) — not the same value as on the fact view.
+**And** the business-layer FactSourceAttribute for that FK must carry
+`usedForDimensionSourceKey` equal to the `dimensionSources` key. Without that field the Data
+Builder reports `no mapping attribute found for dimension` even when runtime is fine
+→ [E.3.2](#e32-no-mapping-attribute-found-for-dimension).
+
+`dimensionSources[<k>].text` and `attributes[<fk>].text` must both equal the FK column name
+(`KUNNR`), not a human label. That is what the validator resolves as the mapping attribute.
+
 ```json
 "sourceModel": {
   "factSources": { "AV_ORDERS_FACT": { "text": "…", "dataEntity": { "key": "AV_ORDERS_FACT" } } },
   "dimensionSources": {
     "0": {
-      "text": "Customer Dimension",
+      "text": "KUNNR",
       "dataEntity": { "key": "AV_CUSTOMER_DIM" },
       "associationContexts": [ {
         "sourceKey": "AV_ORDERS_FACT",
@@ -491,6 +615,12 @@ the `∞` suffix); `sourceKey` there is the key used in `factSources`. Dimension
   }
 },
 "attributes": {
+  "KUNNR": {
+    "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+    "attributeMapping": { "AV_ORDERS_FACT": { "key": "KUNNR" } },
+    "text": "KUNNR",
+    "usedForDimensionSourceKey": "0"
+  },
   "COUNTRY": {
     "attributeType": "AnalyticModelAttributeType.DimensionSourceAttribute",
     "sourceKey": "0", "key": "COUNTRY", "text": "Country"
@@ -541,6 +671,84 @@ in exactly the dimension whose `on` is wrong.
 Note that the analytical OData endpoint aggregates on plain `$select` — `$select=COUNTRY,QTY`
 already returns one row per country. `$apply=aggregate(...)` is not needed for a total; a bare
 `$select` of only measures returns the single grand-total row.
+
+### E.3.2 "No mapping attribute found for dimension"
+
+The Data Builder shows one line per dimension, naming the `dimensionSources` key:
+
+```
+Invalid Analytic Model - no mapping attribute found for dimension "0"
+Invalid Analytic Model - no mapping attribute found for dimension "1"
+```
+
+**Cause (UI-confirmed on `T1_AM_SALES`, 2026-08-01).** The business-layer
+FactSourceAttribute that maps the foreign key must declare which dimension it owns:
+
+```json
+"businessLayerDefinitions": { "AM_SALES": { "attributes": {
+  "KUNNR": {
+    "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+    "attributeMapping": { "AV_ORDERS_FACT": { "key": "KUNNR" } },
+    "text": "KUNNR",
+    "usedForDimensionSourceKey": "0"
+  }
+} } }
+```
+
+`usedForDimensionSourceKey` must equal the `dimensionSources` key (`"0"`, `"1"`, … or a named
+key such as `"_BusinessPartner"`). Present on every dimension of the datahub
+`Test_Analytic_Model` fixture (BL version style with `measureMapping`). Absent from the older
+`SalesOrders_Model` sample (BL `1.3.1`) and from CLI-generated models that only wired
+associations — those deploy and query correctly, then fail Data Builder validation on BL
+`1.7.0`.
+
+Also required alongside it (necessary, not sufficient on their own):
+
+| Where | What |
+|---|---|
+| fact view `elements[KUNNR]` | `@ObjectModel.foreignKey.association: { "=": "_CUSTOMER" }` |
+| AM `elements[KUNNR]` | `@ObjectModel.foreignKey.association: { "=": "_CUSTOMER∞0" }` (∞-style AMs) |
+| `dimensionSources[<k>].text` | FK column name (`KUNNR`), not a label |
+| `attributes[KUNNR].text` | same FK column name (`KUNNR`), not `"Customer Number"` |
+
+Derive the FK column mechanically: AM association whose `target` equals
+`dimensionSources[<k>].dataEntity.key` → `on[0].ref[0]` is the attribute that must carry
+`usedForDimensionSourceKey: "<k>"`.
+
+**Why it is easy to miss.** Nothing else is wrong. The model deploys, `$metadata` is complete,
+every measure is right, and every dimension groups back to the correct total. Only the Data
+Builder's validation objects, and **the CLI has no `validate` command** — there is no local
+oracle for this class of defect. Do not conclude from a green deploy and correct numbers that
+the model is valid. Repair with `delete` + `create` (not `update`); close any open editor tab
+**without saving** before reopening, or the UI draft overwrites the fixed design-time object.
+
+**Fixes that look plausible and do not clear the message alone** — tried against a live tenant:
+
+- *Exposing the dimension's key as an extra DimensionSourceAttribute.* SAP's UI models do not;
+  added key attributes are then **silently dropped from the analytical CSDL**.
+- *Removing the bare `{"ref": ["_CUSTOMER∞0"]}` projection column.* SAP's models contain it too.
+- *Only setting `dimensionSources[<k>].text` to the FK column.* Needed for the lookup name, but
+  without `usedForDimensionSourceKey` the error stays.
+- *Only adding `@ObjectModel.foreignKey.association` on the AM element.* Needed for ∞-style
+  AMs, but without `usedForDimensionSourceKey` the error stays (confirmed: FK alone left the
+  three Data Builder errors in place).
+- *Only aligning `attributes[KUNNR].text` to `KUNNR`.* Same — companion, not the trigger.
+
+Also align while you are there: the **dimension view's key element** should carry
+`@Analytics.dimension: true` (SAP's `Addresses_Location.COMPANYNAME` does). Alone it does not
+clear this message.
+
+**Getting a template.** Prefer the datahub fixture for this field — `SalesOrders_Model` predates
+it:
+
+| Source | Path | `usedForDimensionSourceKey` |
+|---|---|---|
+| `datahub-project/datahub` | `…/analyticmodels/Test_Analytic_Model.json` | **yes** (named dim keys) |
+| `SAP-samples/cloud-dqm-sample-payloads` | `datasphere-geo-map/SalesOrders_Model.json` | no (older BL) |
+
+Confirm structural rules against **both** where they disagree (`factSources` numeric vs named,
+`sourceKey`+`key` vs `measureMapping`). Both shapes deploy; only the datahub shape documents
+the mapping-attribute link the current editor validates.
 
 ---
 
@@ -655,13 +863,39 @@ table. Copy-ready file: [transformation-flow.json](../examples/transformation-fl
 Notes:
 
 - The `name` inside the viewtransform config follows `<FLOW>$TRF_TV_<process>`.
-- `truncate: true` on the target = full reload; `false` = append.
-- `metadata.loadType`: `INITIAL_ONLY` or `INITIAL_AND_DELTA`.
+- `truncate: true` on the target = full reload. `false` is **not an append** — it is an
+  **upsert on the key**: rerunning the same flow over unchanged source data leaves the row
+  count identical. Historisation needs a business key with a time component.
+- `metadata.loadType`: `INITIAL_ONLY` works. `INITIAL_AND_DELTA` over a plain local-table
+  source is rejected already at **save** (`--no-deploy` fails the same way, HTTP 400 with a
+  bare `Failed to deploy`). Whether the source's missing delta capability or the CSN form is
+  the cause is unresolved — needs a UI-created template.
 - A UI-created flow also carries `config.editorSettings.uiModel` — a serialized
   diagram, several KB. It is **optional**: flows created without it save, deploy
   and run. The graph itself lives in `processes` / `connections`.
 - Target `definition._meta.dependencies.folderAssignment` appears when the
   object sits in a Data Builder folder.
+
+**`attributeMappings` semantics — measured, 2026.14.0:**
+
+| Case | Behaviour |
+|---|---|
+| `source` ≠ `target` (rename) | works |
+| order differs from `elements` | irrelevant, matching is by name |
+| same source mapped to two targets | allowed |
+| target column with no mapping | stays `NULL`, no error |
+| source column with no mapping | discarded, no error |
+| target column **narrower** than source (`Decimal(15,2)` → `Decimal(9,1)`) | **silently truncated** (`3203.75` → `3203.7`), run reports `COMPLETED` |
+| `NULL` into a `notNull` target | run `FAILED`, constraint enforced |
+| mapping to a non-existent target column | deploy **accepts**, run `FAILED` |
+
+A failing run is **transactional**: the log shows `Truncating target table` before the error,
+yet the target keeps its previous contents ("changes have been rolled back"). The runtime
+message names no column — `An error occurred. … Unable to run transformation flow.` — so
+diagnosis means diffing the definition.
+
+Put field routines in the `viewtransform` query; `ROUND`, `CASE`, `TO_INTEGER` and literal
+columns (`{"val": …}`) all work there exactly as in a view ([E.2.6](#e26-validated-function-inventory-202614)).
 
 `data-flows` / `replication-flows` were not validated — expect analogous
 dedicated root keys, so start from `read` of an existing one.
@@ -740,6 +974,13 @@ unknown pair, add that task once in the UI and `read` the chain.
 - **Fan-in** — two or more links pointing at the *same* `endNode` — saves but
   **fails at deploy**. Model a join as a sequential step instead.
 - `statusRequired`: `ANY` from `START`, `COMPLETED` between tasks.
+  `FAILED` is also accepted and **does** fire the next task (validated H1);
+  the chain overall status stays `FAILED` if any task failed.
+- `ignoreError: true` marks the **chain** `COMPLETED` even when the task
+  itself stays `FAILED` — it does **not** rewrite the task status. A follow-up
+  link with `statusRequired: COMPLETED` is therefore `NOT_TRIGGERED`; use
+  `statusRequired: ANY` (or `FAILED`) to continue after an ignored error
+  (validated H2).
 - `links[].id` must be unique within the chain.
 
 ```bash
