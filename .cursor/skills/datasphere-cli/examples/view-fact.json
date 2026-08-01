@@ -37,6 +37,9 @@
           "precision": 15,
           "scale": 2,
           "@EndUserText.label": "Amount",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          },
           "@Aggregation.default": {
             "#": "SUM"
           }

@@ -128,6 +128,17 @@ Same command for graphical and SQL; graphical extras live in `editorSettings` (o
 
 ### E.2.2 Fact view (analytical) — validated
 
+**A measure needs two annotations, not one.** `@AnalyticsDetails.measureType: BASE`
+classifies the column as a measure; `@Aggregation.default` only says how to aggregate it.
+With the aggregation alone the view deploys clean and reads back intact, but every analytic
+model built on it reports `Measure "<COL>" does not exist in fact source "<VIEW>"` — one
+message per measure — because the AM sees the column as an attribute. Everything not
+carrying `measureType` stays an attribute (matches SAP's own exported facts, e.g.
+[cloud-dqm-sample-payloads](https://github.com/SAP-samples/cloud-dqm-sample-payloads/blob/main/datasphere-geo-map/SalesOrders_View.json)).
+The save API does **not** catch this — it validates that the column exists, not that it is
+a measure — so the AM saves and deploys with zero CLI output and the messages only surface
+in the Data Builder.
+
 ```json
 {
   "definitions": {
@@ -162,6 +173,7 @@ Same command for graphical and SQL; graphical extras live in `editorSettings` (o
           "precision": 15,
           "scale": 2,
           "@EndUserText.label": "Amount",
+          "@AnalyticsDetails.measureType": { "#": "BASE" },
           "@Aggregation.default": { "#": "SUM" }
         }
       },
@@ -401,7 +413,134 @@ Without these → `FailedToObtainObjectName` (payload is treated as a normal vie
 datasphere objects analytic-models create --space <ID> --file-path ./analytic-model.json
 ```
 
-Dimension associations: extend `query.SELECT.mixin`, `elements` (associations + `@Analytics.navigationAttributeRef`), and `businessLayerDefinitions.sourceModel.dimensionSources` / attribute types `AnalyticModelAttributeType.DimensionSourceAttribute`. Always `read` an AM that already has dimensions before inventing this.
+### E.3.1 Dimension sources — validated
+
+Dimensions reach an AM through an **association on the fact view**, never through a join in
+the AM. Three pieces have to line up; miss one and the dimension silently does not appear.
+
+**1. Fact view** — association element, foreign-key annotation, mixin, projection column.
+Note the `on` side: plain `["<FK>"]` in `elements`, but `["$projection","<FK>"]` in `mixin`.
+
+```json
+"elements": {
+  "KUNNR": {
+    "type": "cds.String", "length": 10,
+    "@ObjectModel.foreignKey.association": { "=": "_CUSTOMER" }
+  },
+  "_CUSTOMER": {
+    "type": "cds.Association",
+    "on": [ { "ref": ["KUNNR"] }, "=", { "ref": ["_CUSTOMER", "KUNNR"] } ],
+    "target": "AV_CUSTOMER_DIM",
+    "@EndUserText.label": "AV_ORDERS_FACT to AV_CUSTOMER_DIM"
+  }
+},
+"query": { "SELECT": {
+  "from": { "ref": ["FCT_ORDERS"], "as": "F" },
+  "columns": [ { "ref": ["F", "KUNNR"] }, { "ref": ["_CUSTOMER"] } ],
+  "mixin": { "_CUSTOMER": {
+    "type": "cds.Association",
+    "on": [ { "ref": ["$projection", "KUNNR"] }, "=", { "ref": ["_CUSTOMER", "KUNNR"] } ],
+    "target": "AV_CUSTOMER_DIM",
+    "@EndUserText.label": "AV_ORDERS_FACT to AV_CUSTOMER_DIM"
+  } } } }
+```
+
+**2. AM cube** — the association is re-declared under the name `<assoc>∞<dimensionSourceKey>`.
+That separator is **U+221E INFINITY**, not an ASCII substitute. Write the file as UTF-8, and
+on Windows decode CLI output explicitly (`text=True` uses cp1252 and turns `∞` into `âˆž`).
+
+```json
+"elements": {
+  "_CUSTOMER∞0": {
+    "type": "cds.Association",
+    "on": [ { "ref": ["KUNNR"] }, "=", { "ref": ["_CUSTOMER∞0", "KUNNR"] } ],
+    "target": "AV_CUSTOMER_DIM",
+    "@EndUserText.label": "Customer Dimension"
+  },
+  "COUNTRY": {
+    "@EndUserText.label": "Country",
+    "@Analytics.navigationAttributeRef": [ "_CUSTOMER∞0", "COUNTRY" ]
+  }
+},
+"query": { "SELECT": {
+  "from": { "ref": ["AV_ORDERS_FACT"], "as": "AV_ORDERS_FACT" },
+  "columns": [
+    { "ref": ["_CUSTOMER∞0"] },
+    { "ref": ["_CUSTOMER∞0", "COUNTRY"], "as": "COUNTRY" }
+  ],
+  "mixin": { "_CUSTOMER∞0": { "…": "same association, `on` via $projection" } } } }
+```
+
+**3. Business layer** — `associationSteps` names the **bare** association (`_CUSTOMER`, without
+the `∞` suffix); `sourceKey` there is the key used in `factSources`. Dimension attributes use
+`sourceKey` + `key`, **not** the `attributeMapping` shape that fact attributes use.
+
+```json
+"sourceModel": {
+  "factSources": { "AV_ORDERS_FACT": { "text": "…", "dataEntity": { "key": "AV_ORDERS_FACT" } } },
+  "dimensionSources": {
+    "0": {
+      "text": "Customer Dimension",
+      "dataEntity": { "key": "AV_CUSTOMER_DIM" },
+      "associationContexts": [ {
+        "sourceKey": "AV_ORDERS_FACT",
+        "sourceType": "AnalyticModelSourceType.Fact",
+        "associationSteps": [ "_CUSTOMER" ]
+      } ]
+    }
+  }
+},
+"attributes": {
+  "COUNTRY": {
+    "attributeType": "AnalyticModelAttributeType.DimensionSourceAttribute",
+    "sourceKey": "0", "key": "COUNTRY", "text": "Country"
+  }
+}
+```
+
+Numeric `dimensionSources` keys (`"0"`, `"1"`, …) and a *named* `factSources` key mix fine —
+verified deployed. Attribute names must be unique across fact and dimensions; the UI resolves
+a clash by suffixing (`PARTNERID` → `PARTNERID1`), so prefer exposing only dimension attributes
+whose names the fact does not already carry.
+
+**Renaming a dimension attribute** — when two dimensions carry the same column name (customer
+`LAND1` and sales-org `LAND1`), the model element may be given a different name than the
+dimension column. The alias goes in three places, and only the *element* name changes; `key`
+and `navigationAttributeRef` keep naming the real dimension column. Verified deployed and
+queried (`ORG_COUNTRY` on `AM_SD_SALES`, reading `AV_SD_SALES_ORG_DIM.LAND1`):
+
+```json
+"elements":   { "ORG_COUNTRY": { "@Analytics.navigationAttributeRef": ["_SALES_ORG∞2", "LAND1"] } },
+"columns":    [ { "ref": ["_SALES_ORG∞2", "LAND1"], "as": "ORG_COUNTRY" } ],
+"attributes": { "ORG_COUNTRY": { "attributeType": "AnalyticModelAttributeType.DimensionSourceAttribute",
+                                 "sourceKey": "2", "key": "LAND1", "text": "Country" } }
+```
+
+**Deploy order when columns disappear.** Adding an association is additive — deploy the fact
+view first, then the AM. But *removing* a fact column that the AM still references is rejected
+with **422 `NOT_MODIFY_IN_USE`**:
+
+```
+The object AV_FACT#CUSTOMER_COUNTRY cannot be modified because it's used by
+the following objects: AM_SALES, AM_SALES#CUSTOMER_COUNTRY
+```
+
+Then the order is the other way round: deploy the **AM first** (it drops the reference), the
+view second. The guard is a real dependency check, not a cache — it does not go away with
+`--save-anyway`.
+
+**Verification** — a clean deploy proves nothing here (see E.2.2). Query the AM and check that a
+dimension attribute returns values *and* that the measures are unchanged: a wrong `on` condition
+fans rows out and inflates every measure. Cross-check a dimension attribute against the
+equivalent denormalized fact column if one exists.
+
+The sharpest cheap test: group the AM by an attribute of *each* dimension in turn and confirm
+every grouping sums back to the same total. A fan-out shows up immediately as an inflated sum
+in exactly the dimension whose `on` is wrong.
+
+Note that the analytical OData endpoint aggregates on plain `$select` — `$select=COUNTRY,QTY`
+already returns one row per country. `$apply=aggregate(...)` is not needed for a total; a bare
+`$select` of only measures returns the single grand-total row.
 
 ---
 
