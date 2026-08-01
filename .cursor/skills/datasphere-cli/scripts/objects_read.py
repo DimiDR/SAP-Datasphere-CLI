@@ -2,9 +2,9 @@
 """Read a modeling object definition to JSON (UTF-8-safe, case-aware).
 
 Examples:
-  python objects_read.py --space DIMITRITEST --type data-flows --name T2_DF_C4_Probe
-  python objects_read.py --space DIMITRITEST --type views --name T1_AV_SALES_FACT -o out.json
-  python objects_read.py --space DIMITRITEST --type transformation-flows --list
+  python objects_read.py --space <SPACE> --type data-flows --name DF_PROBE
+  python objects_read.py --space <SPACE> --type views --name AV_FACT -o out.json
+  python objects_read.py --space <SPACE> --type transformation-flows --list
 """
 
 from __future__ import annotations

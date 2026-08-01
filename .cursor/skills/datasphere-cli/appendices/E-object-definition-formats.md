@@ -20,10 +20,10 @@ Also see ready-to-copy files under [examples/](../examples/).
 | `data-flows` | `dataflows` | `sap.dis.dataflow` |
 | `task-chains` | `taskchains` | `sap.dwc.taskChain` |
 
-Technical names are **case-sensitive**. Pitfall index from measured Test2 runs:
+Technical names are **case-sensitive**. Pitfall index from measured runs:
 [validated-findings.md](../validated-findings.md).
 3. **Write UTF-8 without BOM** (PowerShell `Set-Content -Encoding utf8` adds BOM and breaks JSON parse).
-4. **Space ID** is case-sensitive (e.g. `DIMITRITEST`).
+4. **Space ID** is case-sensitive (tenant space ID).
 5. Optional top-level sections (when present on `read`): `editorSettings`, `sharing`, `i18n`, `businessLayerDefinitions`.
 6. After create: verify with `list` / `read`. Deploy is default unless `--no-deploy`.
 7. **A view MUST have a `query` block.** `@DataWarehouse.sqlEditor.query` is only a display
@@ -342,7 +342,7 @@ with `cast` to `Decimal(17,4)`. Cast the *operands* first — `AVG(CAST(NETWR AS
 #### E.2.6 Validated function inventory (2026.14.0)
 
 48 field routines checked value-by-value against locally computed expectations over 50 rows
-(`Test2/A_field_routines/` in the DatasphereDev workspace), not just for successful deploy.
+against known expected values, not just for successful deploy.
 
 **Work:** `UPPER` `LOWER` `LENGTH` `SUBSTRING` `REPLACE` `LPAD` `CONCAT` `LEFT` `RIGHT` `TRIM`
 · `ROUND` `ABS` `MOD` `FLOOR` `CEIL` `GREATEST` `LEAST` · `TO_INTEGER` `TO_DECIMAL` `TO_VARCHAR`
@@ -515,8 +515,7 @@ Because multi-mapping is rejected, **every measure needs its own view column** �
 over the same amount means two copies of it in the fact view.
 
 `AnalyticModelMeasureType.CalculatedMeasure` still needs a UI template (guessed shapes
-failed). **RestrictedMeasure and Filter Variables are validated** (Test2 E2/E6 on
-`T1_AM_SALES`).
+failed). **RestrictedMeasure and Filter Variables are validated** (UI-harvested Analytic Model).
 
 **Restricted Measure (E2)** — `businessLayerDefinitions…measures` + CDS element:
 
@@ -554,7 +553,7 @@ dimension element:
 Unused Standard Variables block Deploy (`Variable … is not used`). Prefer **Filter
 Variable** (auto-wires a filter) over a bare Standard Variable.
 
-**Leveled hierarchy on a dimension view — validated** (`@Hierarchy.leveled`, Test2 E5):
+**Leveled hierarchy on a dimension view — validated** (`@Hierarchy.leveled`):
 
 ```json
 "@Hierarchy.leveled": [{
@@ -567,7 +566,7 @@ Variable** (auto-wires a filter) over a bare Standard Variable.
 }]
 ```
 
-Deployed on an `ANALYTICAL_DIMENSION` view over `T1_AV_MATERIAL_DIM`; annotation
+Deployed on an `ANALYTICAL_DIMENSION` view; annotation
 survives `objects views read` round-trip. Parent-child hierarchies still need a UI
 template.
 
@@ -737,7 +736,7 @@ Invalid Analytic Model - no mapping attribute found for dimension "0"
 Invalid Analytic Model - no mapping attribute found for dimension "1"
 ```
 
-**Cause (UI-confirmed on `T1_AM_SALES`, 2026-08-01).** The business-layer
+**Cause (UI-confirmed).** The business-layer
 FactSourceAttribute that maps the foreign key must declare which dimension it owns:
 
 ```json
@@ -922,16 +921,18 @@ Notes:
 - `truncate: true` on the target = full reload. `false` is **not an append** — it is an
   **upsert on the key**: rerunning the same flow over unchanged source data leaves the row
   count identical. Historisation needs a business key with a time component.
-- `metadata.loadType`: `INITIAL_ONLY` works. `INITIAL_AND_DELTA` over a plain local-table
-  source is rejected already at **save** (`--no-deploy` fails the same way, HTTP 400 with a
-  bare `Failed to deploy`). Whether the source's missing delta capability or the CSN form is
-  the cause is unresolved — needs a UI-created template.
+- `metadata.loadType`: `INITIAL_ONLY` works. `INITIAL_AND_DELTA` over a plain
+  local table **without Delta Capture** (e.g. `SD_SALES_FACT`) is rejected already
+  at **save** (`--no-deploy`, HTTP 400 / bare create failure) — measured.
+  That is expected: Initial and Delta requires a **delta-enabled local table** as
+  source (not a view alone); target typically also needs Delta Capture, set
+  **before** first deploy (KBA 3530222 / Capturing Delta Changes).
 - A UI-created flow also carries `config.editorSettings.uiModel` — a serialized
   diagram, several KB. It is **optional**: flows created without it save, deploy
   and run. The graph itself lives in `processes` / `connections`.
 - Target `definition._meta.dependencies.folderAssignment` appears when the
   object sits in a Data Builder folder. Setting it via CLI `update` is
-  **silently discarded** (Test1) — folders remain UI-only.
+  **silently discarded** — folders remain UI-only.
 
 **`attributeMappings` semantics — measured, 2026.14.0:**
 
@@ -954,10 +955,35 @@ diagnosis means diffing the definition.
 Put field routines in the `viewtransform` query; `ROUND`, `CASE`, `TO_INTEGER` and literal
 columns (`{"val": …}`) all work there exactly as in a view ([E.2.6](#e26-validated-function-inventory-202614)).
 
-**`data-flows` root key (validated via UI probe `T2_DF_C4_Probe`):**
+**Join / projection inside a transformation flow:** there is **no** separate
+join/projection `component`. Both live in the `viewtransform` CSN `query`:
+
+- **Inner join** — nested `from` with `"join": "inner"`, `args` (two sources + `as`), and
+  `on` (column refs + `"="`). Harvested from a UI-created join flow (two sources on a key, e.g. `VBELN`).
+- **Projection** — simply a reduced `columns` / `elements` list over one source
+  (e.g. `VBELN`, `POSNR`, `MATNR`). Aggregation (Σ) in the TF UI is awkward;
+  projection alone satisfies a “projection operator” harvest.
+
+**Python Script is Data Flow only:** component
+`com.sap.dataflow.sandboxPythonOperator` with
+`metadata.config.script` holding `def transform(data): …`. Example:
+
+```json
+"sandboxpythonoperator1": {
+  "component": "com.sap.dataflow.sandboxPythonOperator",
+  "metadata": {
+    "label": "Script 1",
+    "config": { "script": "def transform(data):\n    return data\n" }
+  }
+}
+```
+
+Graph: `com.sap.database.table.consumer` → script → `com.sap.database.table.producer`.
+
+**`data-flows` root key (validated via UI probes):**
 `dataflows` with `kind: "sap.dis.dataflow"`. An empty graph (`processes` /
 `sources` / `targets` empty) is enough for `read`; technical names are
-**case-sensitive** (`T2_DF_C4_Probe` ≠ `T2_DF_C4_PROBE`).
+**case-sensitive** (`Df_Probe` ≠ `DF_PROBE`).
 
 `replication-flows` still unvalidated — start from `read` of an existing one.
 
@@ -1059,8 +1085,7 @@ Running a chain needs consent once per user: `datasphere tasks consent get` →
 **Dependencies:** a permissions / criteria entity (table or exposed view) that maps
 **users → criteria values** (e.g. `USER_ID` + `VKORG`).  
 **Template:** `objects data-access-controls read` of an existing DAC — hand-authored
-DAC CSN is not validated yet (UI Create was unavailable in the Test2 probe even
-when roles were correct).  
+DAC CSN is not validated yet (UI Create was unavailable in a probe even when roles were correct).  
 **Privilege:** Create/Update/Delete needs *Data Warehouse Data Access Control*
 (`CRUD----`). That privilege is on **DW Space Administrator** (scoped or global),
 **not** on DW Modeler alone. See [Chapter 4](../chapters/04-users-and-roles.md#44-data-access-control-privileges).

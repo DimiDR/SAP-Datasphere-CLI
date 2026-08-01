@@ -19,6 +19,7 @@ Entry points:
 |---|---|
 | Skill entry | [`SKILL.md`](.cursor/skills/datasphere-cli/SKILL.md) |
 | Handbook index | [`handbook-README.md`](.cursor/skills/datasphere-cli/handbook-README.md) |
+| Measured pitfalls | [`validated-findings.md`](.cursor/skills/datasphere-cli/validated-findings.md) |
 | Workflows | [`workflows.md`](.cursor/skills/datasphere-cli/workflows.md) |
 | CSN examples | [`.cursor/skills/datasphere-cli/examples/`](.cursor/skills/datasphere-cli/examples/) |
 
@@ -51,6 +52,31 @@ difference follows from that:
 | Run task chains / read task logs | `tasks …` | `run_task_chain`, `get_task_log`, … |
 | Database users | `dbusers` | `create_database_user`, … |
 
+### The 18 `objects` types
+
+`datasphere objects <type> …` — CRUD for each type. CSN notes: [chapter 07](.cursor/skills/datasphere-cli/chapters/07-modeling-objects.md) and [Appendix E](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md).
+
+| # | Type | CSN guide |
+|---|---|---|
+| 1 | `remote-tables` | [E.4](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e4-remote-tables) |
+| 2 | `local-tables` | [E.1](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e1-local-tables) |
+| 3 | `views` | [E.2](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e2-views) |
+| 4 | `analytic-models` | [E.3](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e3-analytic-models) |
+| 5 | `er-models` | [E.5](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e5-er-models) |
+| 6 | `task-chains` | [E.7](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e7-task-chains) |
+| 7 | `data-flows` | [E.6](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) |
+| 8 | `replication-flows` | [E.6](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) |
+| 9 | `transformation-flows` | [E.6](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) |
+| 10 | `data-access-controls` | [E.8](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e8-data-access-controls) |
+| 11 | `business-entities` | [E.9](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e9-business-builder-business-entities--fact-models--consumption-models) |
+| 12 | `fact-models` | [E.9](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e9-business-builder-business-entities--fact-models--consumption-models) |
+| 13 | `consumption-models` | [E.9](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e9-business-builder-business-entities--fact-models--consumption-models) |
+| 14 | `intelligent-lookups` | [E.10](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e10-intelligent-lookups) |
+| 15 | `ontologies` | [E.11](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
+| 16 | `contexts` | [E.11](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
+| 17 | `types` | [E.11](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
+| 18 | `services` | [E.11](.cursor/skills/datasphere-cli/appendices/E-object-definition-formats.md#e11-contexts--types--ontologies--services) |
+
 **Neither writes data rows.** Rows arrive through a flow, a database user with a
 SQL client, or a CSV upload in the UI.
 
@@ -59,7 +85,7 @@ assign objects to them.
 
 ### How they combine in practice
 
-A typical build-then-verify loop, as used for the `Test1` ETL in this workspace:
+A typical build-then-verify loop:
 
 1. **CLI** creates the layers — staging/cleansing/integration views, target
    tables, transformation flows, task chain, analytic model.
@@ -77,6 +103,62 @@ sees it — that is what `list_repository_objects` (CLI-backed) exists for.
 Routing details: [`mcp-interop.md`](.cursor/skills/datasphere-cli/mcp-interop.md)
 in the skill, and `docs/MCP_VS_CLI.md` in the MCP repository (**authoritative** —
 change it there first, then mirror).
+
+## What works / what does not (measured, CLI 2026.14.0)
+
+Pitfall index (skill):
+[`validated-findings.md`](.cursor/skills/datasphere-cli/validated-findings.md).
+
+### Works (use these patterns)
+
+| Area | Works | Notes |
+|---|---|---|
+| Views with CSN `query` | yes | Relational / fact / dimension / cube |
+| Fact measures | yes | Need **both** `@Aggregation.default` **and** `@AnalyticsDetails.measureType: BASE` |
+| Analytic Model | yes | Measures from fact only; dimensions via fact associations + `usedForDimensionSourceKey` |
+| Restricted Measure / Filter Variable / leveled hierarchy | yes | UI-harvested shapes in Appendix E.3 |
+| Input parameters on views | yes | `param:true` or bare `":P"`; call `/VIEW(P='x')/Set` |
+| Transformation Flow | yes | Root `transformationflows` / `kind: sap.dis.transformationflow` |
+| TF Join / Projection | yes | Inside `viewtransform` query (`from.join` / column subset) — not separate components |
+| TF `loadType: INITIAL_ONLY` | yes | `truncate: true` = full reload; `false` = **upsert on key** (not append) |
+| Data Flow | yes | Root `dataflows` / `kind: sap.dis.dataflow` |
+| DF Python Script | yes | `com.sap.dataflow.sandboxPythonOperator` + `def transform(data): …` |
+| Task chains | yes | Root `taskchains`; `TRANSFORMATION_FLOWS`×`EXECUTE`, `VIEWS`×`PERSIST`, `LOCAL_TABLE`×`DELETE_DATA` |
+| Task chain `ignoreError` / `statusRequired: FAILED` | yes | See findings — follow-up link needs `ANY` after ignored error |
+| Scoped roles for `tasks chains run` | yes | Needs **scoped Integrator** on the space (+ consent once) |
+
+### Does not work / silent traps
+
+| Area | Behaviour | Do instead |
+|---|---|---|
+| View with only `@DataWarehouse.sqlEditor.query` (no `query`) | Deploys, `$metadata` OK, **0 rows forever** | Always include CSN `query`; verify by reading rows (MCP) |
+| Top-level column `cast` | Declares type only — **data unchanged** | `TO_INTEGER` / `TO_DECIMAL` / nest cast in an expression |
+| Narrower TF target type | Run `COMPLETED`, value **silently truncated** | Match scales or convert in `viewtransform` |
+| `truncate: false` as “append” | Upsert on key — row count stays the same | Historize with a time component in the key |
+| AM `COUNT_DISTINCT` on numeric measure | Returns **row count** (= `COUNT`) | Do not trust for distinct counts |
+| AM Calculated Measure invented in the AM | Guessed shapes fail deploy | Compute in the fact view first |
+| Two AM measures → same fact column | Rejected | One view column per measure |
+| `INITIAL_AND_DELTA` without Delta Capture | Save/create **HTTP 400** | Delta-enabled local tables as source (and usually target); else `INITIAL_ONLY` |
+| Views as sole source for Initial and Delta | Not delta-capable | Delta local table only (KBA 3530222) |
+| Python Script in Transformation Flow | No such operator | Use a **Data Flow** |
+| Fan-in task-chain links | Saves, **fails deploy** | Sequential (or fan-out only) |
+| Global Admin alone for `tasks chains run` | **HTTP 403** empty body | Scoped Integrator on the space |
+| DAC Create with Modeler only | Create greyed out | Space Administrator (DAC privilege) |
+| `folderAssignment` via CLI | **Silently discarded** | Folders are UI-only |
+| Removing a fact column still used by an AM | **422 `NOT_MODIFY_IN_USE`** | Redeploy AM first, then the view |
+| Wrong root key (`definitions` for flows/chains) | `FailedToObtainObjectName` | Use `transformationflows` / `dataflows` / `taskchains` |
+| Technical name case mismatch | `read` fails though `list` shows the object | Names are **case-sensitive** |
+
+### Still open / not validated via CLI alone
+
+| Topic | Status |
+|---|---|
+| Data Access Control object CSN | Permissions entity known; full DAC CSN still clone-from-`read` when UI Create works |
+| Parent-child hierarchy | Only `@Hierarchy.leveled` validated |
+| `replication-flows` root key | Unvalidated — `read` an existing one first |
+| TF Aggregation (Σ) CSN | Not harvested; use **projection** / `read` of a UI template |
+
+Helpers (UTF-8-safe under Windows): [`.cursor/skills/datasphere-cli/scripts/`](.cursor/skills/datasphere-cli/scripts/).
 
 ## Prerequisites
 

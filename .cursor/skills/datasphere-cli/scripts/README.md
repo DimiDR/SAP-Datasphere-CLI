@@ -5,7 +5,7 @@ Portable helpers for agents and operators. No secrets, no hardcoded space
 
 ```bash
 cd .cursor/skills/datasphere-cli/scripts
-python objects_read.py --space DIMITRITEST --type data-flows --list
+python objects_read.py --space <SPACE> --type data-flows --list
 ```
 
 | Script | Purpose |
@@ -13,9 +13,9 @@ python objects_read.py --space DIMITRITEST --type data-flows --list
 | [`ds_cli.py`](ds_cli.py) | Shared UTF-8 CLI runner (import only) |
 | [`objects_read.py`](objects_read.py) | `list` / `read` → JSON (case-aware) |
 | [`objects_redeploy.py`](objects_redeploy.py) | delete + create (prefer over unreliable `update`) |
-| [`sweep_analytics.py`](sweep_analytics.py) | Silent defects on views + AMs (Test1 gate) |
+| [`sweep_analytics.py`](sweep_analytics.py) | Silent defects on views + AMs |
 | [`user_dac_check.py`](user_dac_check.py) | Can this user create DACs in a space? |
-| [`user_task_check.py`](user_task_check.py) | Scoped Integrator + consent hint (Test1 403) |
+| [`user_task_check.py`](user_task_check.py) | Scoped Integrator + consent hint (403 trap) |
 
 ## Agent habits
 

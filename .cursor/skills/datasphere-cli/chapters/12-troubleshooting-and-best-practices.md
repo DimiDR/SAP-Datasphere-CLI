@@ -30,7 +30,7 @@
 | Create → Data Access Control greyed out | Missing Space Admin *or* UI issue | `scripts/user_dac_check.py`; Modeler alone is not enough |
 | `tasks chains run` → HTTP 403 empty body | No scoped Integrator on the space | `scripts/user_task_check.py`; [ch. 8](08-tasks-job-status.md) |
 | Parametrized view HTTP 400 without `/Set` | Relational call missing entity set suffix | `/…/VIEW(P='x')/Set` ([E.2.7](../appendices/E-object-definition-formats.md#e27-input-parameters--validated)) |
-| `INITIAL_AND_DELTA` save → HTTP 400 | Unresolved (local-table source?) | Stick to `INITIAL_ONLY` until UI template clarifies |
+| `INITIAL_AND_DELTA` save → HTTP 400 | Source (or target) not delta-enabled | Use Local Tables with **Delta Capture**; otherwise `INITIAL_ONLY` ([E.6](../appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows)) |
 | Folder assignment via CLI/`folderAssignment` | Field silently discarded | Folders are UI-only; drag in Data Builder |
 | 422 `NOT_MODIFY_IN_USE` when changing a view | AM (or other object) still references the column | Update/redeploy **consumers first**, then the view |
 

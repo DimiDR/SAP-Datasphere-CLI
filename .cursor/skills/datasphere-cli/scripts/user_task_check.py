@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check scoped Integrator assignment for tasks chains run (Test1 403 trap).
+"""Check scoped Integrator assignment for tasks chains run (HTTP 403 trap).
 
 A global Admin role alone is not enough — Integrator must be scoped to the space.
 Consent is separate (``datasphere tasks consent get|give``).
 
 Examples:
-  python user_task_check.py --space DIMITRITEST --user DRYBAK
+  python user_task_check.py --space <SPACE> --user <USER_ID>
 """
 
 from __future__ import annotations

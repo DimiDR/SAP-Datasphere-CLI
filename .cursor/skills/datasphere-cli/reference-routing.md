@@ -6,7 +6,7 @@ All handbook files are inside this skill (English only).
 .cursor/skills/datasphere-cli/
   SKILL.md
   handbook-README.md
-  validated-findings.md    # measured pitfalls (Test1+Test2)
+  validated-findings.md    # Measured pitfalls
   scripts/                 # UTF-8 CLI helpers
   chapters/01–12
   appendices/A–E
@@ -42,7 +42,7 @@ All handbook files are inside this skill (English only).
 | C | [appendices/C-connection-definition-formats.md](appendices/C-connection-definition-formats.md) | Connection JSON (all types) |
 | D | [appendices/D-marketplace-definition-formats.md](appendices/D-marketplace-definition-formats.md) | Marketplace JSON |
 | E | [appendices/E-object-definition-formats.md](appendices/E-object-definition-formats.md) | Modeling object CSN create templates |
-| — | [validated-findings.md](validated-findings.md) | Measured pitfalls / root keys (Test1+Test2) |
+| — | [validated-findings.md](validated-findings.md) | Measured pitfalls / root keys |
 | — | [scripts/](scripts/) | `objects_read`, `objects_redeploy`, `sweep_analytics`, role checks |
 | — | [examples/](examples/) | Copy-ready object JSON (incl. `data-flow.json`); DAC still clone-from-`read` |
 

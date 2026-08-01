@@ -5,8 +5,8 @@
 or drop elements. Prefer this script over update when replacing a definition.
 
 Examples:
-  python objects_redeploy.py --space DIMITRITEST --type views --file ./view.json --name T1_STG_CUSTOMER
-  python objects_redeploy.py --space DIMITRITEST --type local-tables --file ./t.json --name T1_FCT_SALES --no-delete
+  python objects_redeploy.py --space <SPACE> --type views --file ./view.json --name V_STAGING
+  python objects_redeploy.py --space <SPACE> --type local-tables --file ./t.json --name T_FACT --no-delete
 """
 
 from __future__ import annotations

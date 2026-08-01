@@ -8,7 +8,7 @@ Checks (object may still be Deployed):
   - AM measure/attribute/dimension wiring + ``usedForDimensionSourceKey``
 
 Usage:
-  python sweep_analytics.py --space DIMITRITEST
+  python sweep_analytics.py --space <SPACE>
 Exit 1 if any defect.
 """
 

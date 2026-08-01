@@ -60,7 +60,7 @@ missing. See `docs/CLI_LINEAGE_LOOKUP.md` in the MCP repo.
 connection says nothing about whether CLI commands will succeed, and vice versa.
 `datasphere_cli_status` reports the CLI side.
 
-## Known MCP defects (Test2)
+## Known MCP defects
 
 Do not treat these as ground truth until fixed in the MCP server:
 

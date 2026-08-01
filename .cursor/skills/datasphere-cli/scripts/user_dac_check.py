@@ -5,7 +5,7 @@ DAC Create needs *Data Warehouse Data Access Control* — on DW Space
 Administrator (scoped or global), not Modeler alone.
 
 Examples:
-  python user_dac_check.py --space DIMITRITEST --user DRYBAK
+  python user_dac_check.py --space <SPACE> --user <USER_ID>
 """
 
 from __future__ import annotations

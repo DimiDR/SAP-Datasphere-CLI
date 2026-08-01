@@ -16,7 +16,7 @@ Complete **English** CLI handbook for **@sap/datasphere-cli 2026.14.0** — all 
 | Handbook index | [handbook-README.md](handbook-README.md) |
 | Chapters 01–12 | [chapters/](chapters/) |
 | Appendices A–E | [appendices/](appendices/) |
-| Measured pitfalls (Test1+Test2) | [validated-findings.md](validated-findings.md) |
+| Measured pitfalls | [validated-findings.md](validated-findings.md) |
 | Helper scripts | [scripts/](scripts/) |
 | Object CSN examples | [examples/](examples/) |
 | Routing map | [reference-routing.md](reference-routing.md) |

@@ -21,7 +21,7 @@ Ready-to-adapt JSON for `datasphere objects <type> create`. Full notes: [Appendi
 
 | File | CLI type | Notes |
 |---|---|---|
-| [analytic-model-sales-read.json](analytic-model-sales-read.json) | `analytic-models` | Full `read` of a deployed AM (`T1_AM_SALES`) — dimension associations wired end to end, see [E.3.1](../appendices/E-object-definition-formats.md#e31-dimension-sources--validated) |
+| [analytic-model-sales-read.json](analytic-model-sales-read.json) | `analytic-models` | Full `read` of a deployed AM (example) — dimension associations wired end to end, see [E.3.1](../appendices/E-object-definition-formats.md#e31-dimension-sources--validated) |
 
 Suggested create order for the orders stack:
 
