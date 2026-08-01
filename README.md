@@ -1,5 +1,12 @@
 # SAP Datasphere CLI – Project & Cursor Skill
 
+> **CLI + MCP are a combo.** This repo owns **design-time / admin** (create and change objects). Its counterpart owns **consumption / catalog** (read rows, search, profile). Use them together — not as alternatives.
+>
+> | Half | Repository |
+> |---|---|
+> | **CLI** (this repo) | [DimiDR/SAP-Datasphere-CLI](https://github.com/DimiDR/SAP-Datasphere-CLI) |
+> | **MCP** | [DimiDR/SAP-Datasphere-MCP](https://github.com/DimiDR/SAP-Datasphere-MCP) |
+
 This repository equips Cursor (and you) to operate **SAP Datasphere** through the official CLI (`@sap/datasphere-cli` / `datasphere`), without guessing commands or CSN shapes from memory.
 
 ## What the skill does
