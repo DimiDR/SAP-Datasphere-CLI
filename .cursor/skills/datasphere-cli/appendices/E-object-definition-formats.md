@@ -17,7 +17,11 @@ Also see ready-to-copy files under [examples/](../examples/).
 |---|---|---|
 | local tables, views, analytic models, … | `definitions` | `entity` |
 | `transformation-flows` | `transformationflows` | `sap.dis.transformationflow` |
+| `data-flows` | `dataflows` | `sap.dis.dataflow` |
 | `task-chains` | `taskchains` | `sap.dwc.taskChain` |
+
+Technical names are **case-sensitive**. Pitfall index from measured Test2 runs:
+[validated-findings.md](../validated-findings.md).
 3. **Write UTF-8 without BOM** (PowerShell `Set-Content -Encoding utf8` adds BOM and breaks JSON parse).
 4. **Space ID** is case-sensitive (e.g. `DIMITRITEST`).
 5. Optional top-level sections (when present on `read`): `editorSettings`, `sharing`, `i18n`, `businessLayerDefinitions`.
@@ -510,10 +514,62 @@ Measured by isolating one assumption per probe (the server only ever answers
 Because multi-mapping is rejected, **every measure needs its own view column** — MIN and MAX
 over the same amount means two copies of it in the fact view.
 
-`AnalyticModelMeasureType.CalculatedMeasure` / `RestrictedMeasure`, hierarchies and AM
-variables were not derivable: eight guessed shapes all failed identically, and
-`gh search code` finds only `FactSourceMeasure` in the wild. Clone a UI-created model with
-`read`, as for [E.6](#e6-flows-data-flows--replication-flows--transformation-flows)/[E.7](#e7-task-chains).
+`AnalyticModelMeasureType.CalculatedMeasure` still needs a UI template (guessed shapes
+failed). **RestrictedMeasure and Filter Variables are validated** (Test2 E2/E6 on
+`T1_AM_SALES`).
+
+**Restricted Measure (E2)** — `businessLayerDefinitions…measures` + CDS element:
+
+```json
+"Restricted_Measure": {
+  "text": "Restricted Measure",
+  "measureType": "AnalyticModelMeasureType.RestrictedMeasure",
+  "isAuxiliary": false,
+  "key": "ORDER_QTY",
+  "constantSelectionType": "AnalyticModelConstantSelectionType.None",
+  "formula": "VKORG = '1000'",
+  "formulaRaw": "VKORG = '1000'",
+  "elements": {}
+}
+```
+
+CDS: `"@AnalyticsDetails.measureType": { "#": "RESTRICTION" }`. UI path: Add Measure →
+Restricted Measure; expression validates as `DIM = '…'`.
+
+**Filter Variable (E6)** — `businessLayerDefinitions…variables` + filter annos on the
+dimension element:
+
+```json
+"VBELN": {
+  "referenceAttribute": "VBELN",
+  "parameterType": "AnalyticModelParameterType.StoryFilter",
+  "selectionType": "AnalyticModelVariableSelectionType.SINGLE",
+  "variableProcessingType": "AnalyticModelVariableProcessingType.ManualInput",
+  "multipleSelections": false,
+  "mandatory": false,
+  "order": 2
+}
+```
+
+Unused Standard Variables block Deploy (`Variable … is not used`). Prefer **Filter
+Variable** (auto-wires a filter) over a bare Standard Variable.
+
+**Leveled hierarchy on a dimension view — validated** (`@Hierarchy.leveled`, Test2 E5):
+
+```json
+"@Hierarchy.leveled": [{
+  "name": "MATKL_LEVELS",
+  "label": "Material Group Levels",
+  "levels": [
+    { "element": { "=": "PRODUCT_LINE" } },
+    { "element": { "=": "MATERIAL_GROUP" } }
+  ]
+}]
+```
+
+Deployed on an `ANALYTICAL_DIMENSION` view over `T1_AV_MATERIAL_DIM`; annotation
+survives `objects views read` round-trip. Parent-child hierarchies still need a UI
+template.
 
 **Aggregation types, measured:**
 
@@ -874,7 +930,8 @@ Notes:
   diagram, several KB. It is **optional**: flows created without it save, deploy
   and run. The graph itself lives in `processes` / `connections`.
 - Target `definition._meta.dependencies.folderAssignment` appears when the
-  object sits in a Data Builder folder.
+  object sits in a Data Builder folder. Setting it via CLI `update` is
+  **silently discarded** (Test1) — folders remain UI-only.
 
 **`attributeMappings` semantics — measured, 2026.14.0:**
 
@@ -897,8 +954,12 @@ diagnosis means diffing the definition.
 Put field routines in the `viewtransform` query; `ROUND`, `CASE`, `TO_INTEGER` and literal
 columns (`{"val": …}`) all work there exactly as in a view ([E.2.6](#e26-validated-function-inventory-202614)).
 
-`data-flows` / `replication-flows` were not validated — expect analogous
-dedicated root keys, so start from `read` of an existing one.
+**`data-flows` root key (validated via UI probe `T2_DF_C4_Probe`):**
+`dataflows` with `kind: "sap.dis.dataflow"`. An empty graph (`processes` /
+`sources` / `targets` empty) is enough for `read`; technical names are
+**case-sensitive** (`T2_DF_C4_Probe` ≠ `T2_DF_C4_PROBE`).
+
+`replication-flows` still unvalidated — start from `read` of an existing one.
 
 ```bash
 datasphere objects transformation-flows create --space <ID> --file-path ./transformation-flow.json
@@ -995,13 +1056,38 @@ Running a chain needs consent once per user: `datasphere tasks consent get` →
 
 ## E.8 `data-access-controls`
 
-**Dependencies:** permissions / criteria entity is part of the definition (export includes it).  
-**Template:** `objects data-access-controls read`.  
-When creating from a `read` file, keep the permissions entity definition or create it first.
+**Dependencies:** a permissions / criteria entity (table or exposed view) that maps
+**users → criteria values** (e.g. `USER_ID` + `VKORG`).  
+**Template:** `objects data-access-controls read` of an existing DAC — hand-authored
+DAC CSN is not validated yet (UI Create was unavailable in the Test2 probe even
+when roles were correct).  
+**Privilege:** Create/Update/Delete needs *Data Warehouse Data Access Control*
+(`CRUD----`). That privilege is on **DW Space Administrator** (scoped or global),
+**not** on DW Modeler alone. See [Chapter 4](../chapters/04-users-and-roles.md#44-data-access-control-privileges).
+
+### Permissions entity (seed — validated)
+
+A local table + exposed view with one row per authorized user × criteria value
+is enough to prepare for DAC application once the DAC object exists:
+
+| Column | Role |
+|---|---|
+| `USER_ID` | Identifier (Datasphere user id, e.g. `DRYBAK`) |
+| Criteria col (e.g. `VKORG`) | Values the protected object is filtered on |
+
+Loading that table via a transformation flow: **pre-create** the target table;
+use a **distinct** source; do **not** rely on cast-as-key; avoid duplicate keys
+(TF upsert/`truncate` behaviour — [E.6](#e6-flows-data-flows--replication-flows--transformation-flows)).
+
+When creating from a `read` file, keep the permissions entity definition or create
+it first, then:
 
 ```bash
 datasphere objects data-access-controls create --space <ID> --file-path ./dac.json
 ```
+
+After applying a DAC to a view/AM, verify by **querying rows as the restricted
+user** (MCP), not by Deployed status alone.
 
 ---
 

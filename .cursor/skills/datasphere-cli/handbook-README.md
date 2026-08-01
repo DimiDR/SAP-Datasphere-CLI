@@ -29,7 +29,9 @@ Bundled in the Cursor skill: `.cursor/skills/datasphere-cli/`.
 | [C](appendices/C-connection-definition-formats.md) | Connection JSON (all types) |
 | [D](appendices/D-marketplace-definition-formats.md) | Marketplace JSON |
 | [E](appendices/E-object-definition-formats.md) | Modeling object CSN create templates |
-| [examples/](examples/) | Copy-ready JSON (tables, relational/fact/dimension/cube views, analytic model) |
+| [validated-findings.md](validated-findings.md) | Measured pitfalls / root keys (Test1+Test2) |
+| [scripts/](scripts/) | UTF-8 CLI helpers (read, redeploy, sweep, role checks) |
+| [examples/](examples/) | Copy-ready JSON (tables, views, AM, flows, task chains) |
 
 ## Quick start
 

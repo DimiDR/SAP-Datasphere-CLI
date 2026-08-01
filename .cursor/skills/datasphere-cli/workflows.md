@@ -50,4 +50,17 @@ Open cited files from this skill’s `chapters/` and `appendices/` only.
 ## On failure
 
 1. [chapters/12-troubleshooting-and-best-practices.md](chapters/12-troubleshooting-and-best-practices.md)
-2. Optional `$Env:LOG_LEVEL=6` — scrub secrets before sharing
+2. [validated-findings.md](validated-findings.md)
+3. Optional `$Env:LOG_LEVEL=6` — scrub secrets before sharing
+
+## H – Helper scripts (fast path)
+
+From `.cursor/skills/datasphere-cli/scripts/` ([README](scripts/README.md)):
+
+| Goal | Command |
+|---|---|
+| Harvest CSN | `python objects_read.py --space <ID> --type <type> --name <NAME> -o harvest.json` |
+| Redeploy view/table | `python objects_redeploy.py --space <ID> --type views --file ./x.json --name <NAME>` |
+| Silent AM/view defects | `python sweep_analytics.py --space <ID>` |
+| DAC privilege | `python user_dac_check.py --space <ID> --user <UID>` |
+| Task 403 / Integrator | `python user_task_check.py --space <ID> --user <UID>` |

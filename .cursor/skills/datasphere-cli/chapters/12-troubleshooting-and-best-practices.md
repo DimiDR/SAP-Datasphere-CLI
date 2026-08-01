@@ -19,6 +19,20 @@
 | `HTTP 500` on the relational endpoint but `200` on the analytical one | Same bodiless view | As above |
 | `400 Failed to deploy` when adding a `query` to an existing view | A query-less view cannot be upgraded in place; save succeeds, deploy does not | `delete --force --delete-anyway` then `create` |
 | `delete` exits `0` but the object still exists | Interactive `(y/N)` prompt defaulted to no | Add `--force` |
+| OData returns string though `$metadata` says Int32 | Top-level `cast` only declares type | Use `TO_INTEGER` / nest cast ([E.2.5](../appendices/E-object-definition-formats.md#e25-cast-declares-a-type--it-does-not-convert)) |
+| `FailedToObtainObjectName` on flow/task-chain create | Wrong root key (`definitions` instead of `transformationflows` / `dataflows` / `taskchains`) | [E.0](../appendices/E-object-definition-formats.md#e0-rules-all-types) / [validated-findings](../validated-findings.md) |
+| `objects … read` fails for a listed object | Technical name **case** mismatch | `list` first; pass exact `technicalName` |
+| TF run `COMPLETED` but values wrong / truncated | Narrower target type or silent mapping rules | Mapping table in [E.6](../appendices/E-object-definition-formats.md#e6-flows-data-flows--replication-flows--transformation-flows) |
+| Row count unchanged after TF with `truncate: false` | Upsert on key, not append | Same E.6 note |
+| AM `COUNT_DISTINCT` equals `COUNT` | Known wrong aggregation on numeric measures | [E.3](../appendices/E-object-definition-formats.md#e3-analytic-models) |
+| AM Deploy blocked: `Variable … is not used` | Unused Standard Variable | Delete it or use **Filter Variable** (`StoryFilter`) |
+| Data Builder: no mapping attribute for dimension | Missing `usedForDimensionSourceKey` on FK attribute | [E.3.2](../appendices/E-object-definition-formats.md#e32-no-mapping-attribute-found-for-dimension) |
+| Create → Data Access Control greyed out | Missing Space Admin *or* UI issue | `scripts/user_dac_check.py`; Modeler alone is not enough |
+| `tasks chains run` → HTTP 403 empty body | No scoped Integrator on the space | `scripts/user_task_check.py`; [ch. 8](08-tasks-job-status.md) |
+| Parametrized view HTTP 400 without `/Set` | Relational call missing entity set suffix | `/…/VIEW(P='x')/Set` ([E.2.7](../appendices/E-object-definition-formats.md#e27-input-parameters--validated)) |
+| `INITIAL_AND_DELTA` save → HTTP 400 | Unresolved (local-table source?) | Stick to `INITIAL_ONLY` until UI template clarifies |
+| Folder assignment via CLI/`folderAssignment` | Field silently discarded | Folders are UI-only; drag in Data Builder |
+| 422 `NOT_MODIFY_IN_USE` when changing a view | AM (or other object) still references the column | Update/redeploy **consumers first**, then the view |
 
 ## 12.2 Diagnostics
 
@@ -45,11 +59,15 @@ Incident: SAP Support **DS-API-CLI** + trace log.
 # tools\cli-help\Generate-AnhangA-Befehlsreferenz.ps1
 ```
 
+9. Prefer `objects <type> read` as a template before inventing CSN.  
+10. After create/deploy of views/AMs: **query rows** (MCP), never trust Deployed alone.  
+11. For silent wrong answers / root-key questions: [validated-findings.md](validated-findings.md).
+
 ## 12.4 Source Priority (AI & Humans)
 
 1. `datasphere … --help` of the installed version  
-2. This handbook ``  
-3. Appendix A (flags) / B–D (JSON)  
+2. This handbook + [validated-findings.md](../validated-findings.md)  
+3. Appendix A (flags) / B–E (JSON)  
 4. PDF raw markdown under `../`  
 5. npm README/CHANGELOG  
 

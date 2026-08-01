@@ -6,11 +6,14 @@ All handbook files are inside this skill (English only).
 .cursor/skills/datasphere-cli/
   SKILL.md
   handbook-README.md
+  validated-findings.md    # measured pitfalls (Test1+Test2)
+  scripts/                 # UTF-8 CLI helpers
   chapters/01–12
   appendices/A–E
   examples/
   reference-routing.md
   workflows.md
+  mcp-interop.md
 ```
 
 ## Chapters
@@ -20,7 +23,7 @@ All handbook files are inside this skill (English only).
 | 01 | [chapters/01-introduction-and-overview.md](chapters/01-introduction-and-overview.md) | Introduction and command overview |
 | 02 | [chapters/02-installation-and-authentication.md](chapters/02-installation-and-authentication.md) | Installation and authentication |
 | 03 | [chapters/03-local-cli-and-tenant-config.md](chapters/03-local-cli-and-tenant-config.md) | Local CLI and tenant configuration |
-| 04 | [chapters/04-users-and-roles.md](chapters/04-users-and-roles.md) | Users and roles |
+| 04 | [chapters/04-users-and-roles.md](chapters/04-users-and-roles.md) | Users and roles (+ DAC privileges) |
 | 05 | [chapters/05-spaces-dbusers-workload.md](chapters/05-spaces-dbusers-workload.md) | Spaces, DB users, workload |
 | 06 | [chapters/06-connections-certificates-ucl.md](chapters/06-connections-certificates-ucl.md) | Connections, certificates, UCL |
 | 07 | [chapters/07-modeling-objects.md](chapters/07-modeling-objects.md) | Modeling objects |
@@ -39,7 +42,9 @@ All handbook files are inside this skill (English only).
 | C | [appendices/C-connection-definition-formats.md](appendices/C-connection-definition-formats.md) | Connection JSON (all types) |
 | D | [appendices/D-marketplace-definition-formats.md](appendices/D-marketplace-definition-formats.md) | Marketplace JSON |
 | E | [appendices/E-object-definition-formats.md](appendices/E-object-definition-formats.md) | Modeling object CSN create templates |
-| — | [examples/](examples/) | Copy-ready object JSON (tables, views, AM; clone-from-read for flows/DACs/…) |
+| — | [validated-findings.md](validated-findings.md) | Measured pitfalls / root keys (Test1+Test2) |
+| — | [scripts/](scripts/) | `objects_read`, `objects_redeploy`, `sweep_analytics`, role checks |
+| — | [examples/](examples/) | Copy-ready object JSON (incl. `data-flow.json`); DAC still clone-from-`read` |
 
 ### Reading large appendices
 

@@ -60,6 +60,17 @@ missing. See `docs/CLI_LINEAGE_LOOKUP.md` in the MCP repo.
 connection says nothing about whether CLI commands will succeed, and vice versa.
 `datasphere_cli_status` reports the CLI side.
 
+## Known MCP defects (Test2)
+
+Do not treat these as ground truth until fixed in the MCP server:
+
+| Tool | Issue |
+|---|---|
+| `get_task_log` | Fails with `unexpected keyword argument 'headers'` |
+| `analyze_column_distribution` | Returns wrong numbers vs known CSV |
+
+Prefer `smart_query` / `execute_query` / `query_relational_entity` for verification.
+
 ## Nobody can do this
 
 Writing data rows. Neither the CLI nor the MCP has an insert path — the CLI has
