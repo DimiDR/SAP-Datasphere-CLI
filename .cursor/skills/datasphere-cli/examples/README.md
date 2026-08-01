@@ -16,6 +16,12 @@ Ready-to-adapt JSON for `datasphere objects <type> create`. Full notes: [Appendi
 | [transformation-flow.json](transformation-flow.json) | `transformation-flows` | Root key `transformationflows` — **not** `definitions` |
 | [task-chain.json](task-chain.json) | `task-chains` | Root key `taskchains` — **not** `definitions` |
 
+## Reference only (harvested `read` export)
+
+| File | CLI type | Notes |
+|---|---|---|
+| [analytic-model-sales-read.json](analytic-model-sales-read.json) | `analytic-models` | Full `read` of a deployed AM (`T1_AM_SALES`) — dimension associations wired end to end, see [E.3.1](../appendices/E-object-definition-formats.md#e31-dimension-sources--validated) |
+
 Suggested create order for the orders stack:
 
 1. `local-table-orders.json` → `local-tables`
