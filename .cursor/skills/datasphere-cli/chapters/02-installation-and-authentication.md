@@ -54,9 +54,15 @@ In SAP Datasphere: **Administration → App Integration**.
 | Purpose | Flow | Use |
 |---|---|---|
 | **Interactive Usage** | `authorization_code` | Recommended for CLI login (browser) |
-| **Technical User** | `client_credentials` | Restricted: e.g. `marketplace`, `tasks`, `objects`, `configuration certificates`, `spaces connections` |
+| **Technical User** | `client_credentials` | MCP server (and limited CLI automation) |
 
-Redirect URI for Interactive: `http://localhost:8080` (port: env `CLI_HTTP_PORT`).
+Redirect URI for Interactive: `http://localhost:8080/callback` (port: env `CLI_HTTP_PORT`; path must match the registered URI).
+
+Example Interactive Usage client (CLI):
+
+![Edit OAuth Client — Interactive Usage for CLI](../../../../DataphereCLI/docs/Datasphere%20Admin%20-%20Interactive%20Usage.png)
+
+MCP Technical User client setup (screenshot + `.env` mapping): [`sap-datasphere-mcp/docs/OAUTH_SETUP.md`](../../../../sap-datasphere-mcp/docs/OAUTH_SETUP.md) and [`TENANT_CONFIG.md`](../../../../sap-datasphere-mcp/docs/TENANT_CONFIG.md).
 
 ## 2.5 Sign-In — Recommended Approach (Options File)
 

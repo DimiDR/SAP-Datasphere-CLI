@@ -1,0 +1,87 @@
+{
+  "definitions": {
+    "TestView": {
+      "kind": "entity",
+      "@EndUserText.label": "TestView",
+      "@ObjectModel.modelingPattern": { "#": "DATA_STRUCTURE" },
+      "@ObjectModel.supportedCapabilities": [{ "#": "DATA_STRUCTURE" }],
+      "@DataWarehouse.consumption.external": true,
+      "elements": {
+        "KUNNR": {
+          "key": true,
+          "notNull": true,
+          "type": "cds.String",
+          "length": 10,
+          "@EndUserText.label": "Customer Number"
+        },
+        "CUSTOMER_NAME": {
+          "type": "cds.String",
+          "length": 100,
+          "@EndUserText.label": "Customer Name"
+        },
+        "COUNTRY": {
+          "type": "cds.String",
+          "length": 3,
+          "@EndUserText.label": "Country"
+        },
+        "CITY": {
+          "type": "cds.String",
+          "length": 40,
+          "@EndUserText.label": "City"
+        },
+        "REGION_CODE": {
+          "type": "cds.String",
+          "length": 10,
+          "@EndUserText.label": "Region"
+        },
+        "INDUSTRY_CODE": {
+          "type": "cds.String",
+          "length": 10,
+          "@EndUserText.label": "Industry Code"
+        },
+        "LEGAL_FORM": {
+          "type": "cds.String",
+          "length": 20,
+          "@EndUserText.label": "Legal Form"
+        },
+        "CUSTOMER_SEGMENT": {
+          "type": "cds.String",
+          "length": 20,
+          "@EndUserText.label": "Customer Segment"
+        },
+        "DQ_MISSING_COUNTRY": {
+          "type": "cds.Integer",
+          "@EndUserText.label": "DQ Flag Missing Country"
+        },
+        "DQ_MISSING_NAME": {
+          "type": "cds.Integer",
+          "@EndUserText.label": "DQ Flag Missing Name"
+        },
+        "SRC_SYSTEM": {
+          "type": "cds.String",
+          "length": 10,
+          "@EndUserText.label": "Source System"
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": { "ref": ["T1_DIM_CUSTOMER"], "as": "D" },
+          "columns": [
+            { "ref": ["D", "KUNNR"] },
+            { "ref": ["D", "CUSTOMER_NAME"] },
+            { "ref": ["D", "COUNTRY"] },
+            { "ref": ["D", "CITY"] },
+            { "ref": ["D", "REGION_CODE"] },
+            { "ref": ["D", "INDUSTRY_CODE"] },
+            { "ref": ["D", "LEGAL_FORM"] },
+            { "ref": ["D", "CUSTOMER_SEGMENT"] },
+            { "ref": ["D", "DQ_MISSING_COUNTRY"] },
+            { "ref": ["D", "DQ_MISSING_NAME"] },
+            { "ref": ["D", "SRC_SYSTEM"] }
+          ]
+        }
+      },
+      "@DataWarehouse.sqlEditor.query": "SELECT \"D\".\"KUNNR\", \"D\".\"CUSTOMER_NAME\", \"D\".\"COUNTRY\", \"D\".\"CITY\", \"D\".\"REGION_CODE\", \"D\".\"INDUSTRY_CODE\", \"D\".\"LEGAL_FORM\", \"D\".\"CUSTOMER_SEGMENT\", \"D\".\"DQ_MISSING_COUNTRY\", \"D\".\"DQ_MISSING_NAME\", \"D\".\"SRC_SYSTEM\" FROM \"T1_DIM_CUSTOMER\" AS \"D\""
+    }
+  }
+}

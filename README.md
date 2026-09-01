@@ -176,25 +176,28 @@ Helpers (UTF-8-safe under Windows): [`.cursor/skills/datasphere-cli/scripts/`](.
 
 ## App Integration in Datasphere (OAuth Client)
 
-The CLI authenticates with OAuth. You need an **OAuth Client** in your tenant.
+The CLI authenticates with OAuth. You need an **Interactive Usage** OAuth client in your tenant. The MCP server needs a separate **Technical User** client — see [`sap-datasphere-mcp/docs/TENANT_CONFIG.md`](../sap-datasphere-mcp/docs/TENANT_CONFIG.md).
 
 ### 1. Create the client
 
 1. Open Datasphere → **System** → **Administration** → **App Integration**
 2. Under **OAuth Clients** → **Add a New OAuth Client**
-3. Set the following values:
+3. Set the following values (tenant example: `DS_IU_MCP`):
 
 | Field | Value for CLI login |
 |---|---|
-| **Name** | e.g. `datasphere-cli` |
+| **Name** | e.g. `DS_IU_MCP` or `datasphere-cli` |
 | **Purpose** | **Interactive Usage** |
 | **Authorization Grant** | Authorization Code (preset for Interactive Usage) |
-| **Redirect URI** | `http://localhost:8080` |
-| **Token Lifetime** / Refresh | defaults are fine for the CLI |
+| **Redirect URI** | `http://localhost:8080/callback` |
+| **Token Lifetime** | e.g. 1 hour |
+| **Refresh Token Lifetime** | e.g. 30 days |
 
-> **Important:** Do **not** choose “Technical User” / `client_credentials` for normal CLI browser login. That flow only covers limited automation and often results in `401 invalid_client`.
+![Edit OAuth Client — Interactive Usage for CLI](docs/Datasphere%20Admin%20-%20Interactive%20Usage.png)
 
-Optional: change the redirect URI port via the `CLI_HTTP_PORT` environment variable (the same URI must be registered on the client).
+> **Important:** Do **not** choose **Technical User** / `client_credentials` for normal CLI browser login. That purpose is for the MCP technical client. Using it for CLI login often results in `401 invalid_client`.
+
+Optional: change the redirect URI port via the `CLI_HTTP_PORT` environment variable (the URI registered on the client must match exactly, including `/callback` if you use that path).
 
 ### 2. Map App Integration values
 
@@ -273,7 +276,7 @@ datasphere login --options-file "ds-options.json" --force
 ```
 
 1. Browser opens Datasphere login.
-2. Sign in → redirect to `http://localhost:8080`.
+2. Sign in → redirect to `http://localhost:8080/callback`.
 3. ~30 second time limit.
 4. Success: exit 0; tokens under `%USERPROFILE%\.@sap\datasphere-cli\.cache\`.
 

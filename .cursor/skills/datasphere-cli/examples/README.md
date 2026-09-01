@@ -8,6 +8,8 @@ Ready-to-adapt JSON for `datasphere objects <type> create`. Full notes: [Appendi
 |---|---|---|
 | [local-table.json](local-table.json) | `local-tables` | Minimal table (`T1`) |
 | [local-table-orders.json](local-table-orders.json) | `local-tables` | Orders fact source (`ZTEST_CLI_ORDERS`) |
+| [view-graphical-join.json](view-graphical-join.json) | `views` | Graphical inner join (header + item) with `editorSettings` |
+| [view-graphical-complex.json](view-graphical-complex.json) | `views` | 4-way join + formulas (CASE, window, DQ score) |
 | [view-relational.json](view-relational.json) | `views` | Relational / SQL view on `T1` |
 | [view-fact.json](view-fact.json) | `views` | Fact view (`ANALYTICAL_FACT`) on orders |
 | [view-dimension.json](view-dimension.json) | `views` | Dimension view (`ANALYTICAL_DIMENSION`) on `T1` |

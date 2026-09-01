@@ -218,6 +218,42 @@ datasphere objects views create --space <ID> --file-path ./view-dimension.json
 datasphere objects views create --space <ID> --file-path ./view-cube.json
 ```
 
+### E.2.3a Graphical views (Graphical View Builder) — validated
+
+Same CLI command as SQL views. Graphical views differ only by optional top-level
+`editorSettings` and (for complex models) multiple `definitions` entries for embedded
+sub-views.
+
+| Piece | Required | Purpose |
+|---|---|---|
+| `definitions.<VIEW>.query` | **yes** | Compiled logic (joins, projections, filters) |
+| `definitions.<VIEW>.elements` | **yes** | Output columns |
+| `editorSettings.<VIEW>.editor.lastModifier` | no | `GRAPHICALVIEWBUILDER` → opens in Graphical View Builder |
+| `editorSettings.<VIEW>.uiModel` | no | Serialized diagram layout from the UI |
+| Multiple `definitions` keys | no | Billing-style models with embedded helper views |
+
+**Minimal inner join** (order header + item on `VBELN`): [view-graphical-join.json](../examples/view-graphical-join.json)
+
+```bash
+datasphere objects views create --space <ID> --file-path ./view-graphical-join.json
+```
+
+Helper script:
+
+```bash
+python .cursor/skills/datasphere-cli/scripts/create_graphical_view.py \
+  --space DIMITRITEST --name T1_GV_ORDER_JOIN \
+  --left T1_STG_ORDER_HDR --right T1_STG_ORDER_ITM --join VBELN=VBELN --deploy
+```
+
+For UI exports like `Billing.json`: pass the harvested JSON verbatim via `--from-file`.
+**`uiModel` trap:** a partial diagram (join nodes without full column/element mappings)
+deploys but the UI shows validation errors — *„Join N muss Spalten zuordnen“*. Either
+clone a **complete** `uiModel` from `objects views read` / a UI export, or omit `uiModel`
+entirely (empty canvas, no errors; logic still runs from `query`).
+
+**Verify:** query rows, never Deployed status alone — see [E.2.4](#e24-silently-empty-views-the-query-block-is-mandatory).
+
 ---
 
 ### E.2.4 Silently empty views: the `query` block is mandatory
